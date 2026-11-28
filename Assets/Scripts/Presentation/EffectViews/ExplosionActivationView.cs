@@ -14,6 +14,7 @@ public class ExplosionActivationView : MonoBehaviour
     private float _expandDuration;
     private float _diameter;
     private System.Action  _onComplete;
+    private System.Action _replacementBurst;
     
     private void Awake()
     {
@@ -21,24 +22,24 @@ public class ExplosionActivationView : MonoBehaviour
         _burst.gameObject.SetActive(false);
     }
     
-    public void Play(float expandDuration, float diameter, System.Action onComplete)
+    public void Play(float expandDuration, float diameter, System.Action onComplete, System.Action replacementBurst = null)
     {
         _ring.gameObject.SetActive(false);
         _burst.gameObject.SetActive(false);
         _animator.enabled = true;
         _animSprite.enabled = true;
         
-        _animator.Play(_stateName);
+        _animator.Play(_stateName, 0, 0f);
         _animSprite.sortingOrder = SortingOrders.Explosion;
         _expandDuration = expandDuration;
         _diameter = diameter;
         _onComplete = onComplete;
+        _replacementBurst = replacementBurst;
     }
 
     public void TriggerParticuleEffect()
     {
         _ring.gameObject.SetActive(true);
-        _burst.gameObject.SetActive(true);
         _animator.enabled = false;
         _animSprite.enabled = false;
        
@@ -49,8 +50,18 @@ public class ExplosionActivationView : MonoBehaviour
         _ring.transform.DOScale(_diameter, _expandDuration).SetEase(Ease.OutQuad);
         _ring.DOFade(0f, 0.25f).SetDelay(_expandDuration);
 
-        _burst.Clear();
-        _burst.Play();
+        var replacementBurst = _replacementBurst;
+        _replacementBurst = null;
+        if (replacementBurst != null)
+        {
+            replacementBurst();
+        }
+        else
+        {
+            _burst.gameObject.SetActive(true);
+            _burst.Clear();
+            _burst.Play();
+        }
 
         DOVirtual.DelayedCall(_lifetime, () => _onComplete?.Invoke());
     }

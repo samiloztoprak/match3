@@ -98,6 +98,11 @@ namespace LogicLibrary
     {
         public static List<HashSet<(int, int)>> FindClusters(Board board, HashSet<(int, int)> matchSet)
         {
+            return FindClusters(matchSet);
+        }
+
+        private static List<HashSet<(int, int)>> FindClusters(HashSet<(int, int)> matchSet)
+        {
             List<HashSet<(int, int)>> clusters = new List<HashSet<(int, int)>>();
             HashSet<(int,int)> visited = new HashSet<(int, int)>();
             (int directionX, int directionY)[] directions = { (1, 0),  (-1, 0), (0, 1), (0, -1) };
@@ -211,7 +216,7 @@ namespace LogicLibrary
         }
 
         public static (ShapeTemplate template, HashSet<(int, int)> matchedCells) FindBestShapeMatchWithPosition(
-            HashSet<(int, int)> cells)
+            HashSet<(int, int)> cells, int horizontalRun = 0, int verticalRun = 0)
         {
             if (cells.Count == 0)
             {
@@ -233,6 +238,9 @@ namespace LogicLibrary
             
             foreach (var template in ShapeRegistry.Templates)
             {
+                if (template.MatchesGroupRuns?.Invoke(horizontalRun, verticalRun) == true)
+                    return (template, cells);
+
                 for (int i = 0; i < template.Rotations.Count; i++)
                 {
                     var rotation = template.Rotations[i];
@@ -261,35 +269,66 @@ namespace LogicLibrary
         public static List<(ShapeTemplate template, HashSet<(int, int)> cells)> FindAllShapeMatchesInRegion(
             HashSet<(int, int)> region)
         {
-            List<(ShapeTemplate template, HashSet<(int, int)> cells)> matches = new List<(ShapeTemplate, HashSet<(int, int)>)>();
-            HashSet<(int, int)> remaining = new HashSet<(int, int)>(region);
+            var matches = new List<(ShapeTemplate, HashSet<(int, int)>)>();
+            if (region.Count < 3)
+                return matches;
 
-            int maxIteration = region.Count;
-            int iteration = 0;
-            while (iteration < maxIteration)
+            var marked = new HashSet<(int, int)>();
+            foreach (var template in ShapeRegistry.Templates)
             {
-                var (template, matchedCells) = FindBestShapeMatchWithPosition(remaining);
-                if (template == null)
-                {
-                    break;
-                }
-                
-                matches.Add((template, matchedCells));
-                foreach (var cell in matchedCells)
-                {
-                    remaining.Remove(cell);
-                }
-                
-                if (remaining.Count == 0)
-                {
-                    break;
-                }
+                if (!template.MarksGroupCells || region.Count < template.Cells.Count)
+                    continue;
 
-                iteration++;
+                foreach (var rotation in template.Rotations)
+                {
+                    var cells = rotation.GetEnumerator();
+                    if (!cells.MoveNext())
+                        continue;
+
+                    var (anchorX, anchorY) = cells.Current;
+                    foreach (var (x, y) in region)
+                    {
+                        int offsetX = x - anchorX;
+                        int offsetY = y - anchorY;
+                        if (!TemplateFitsAtOffset(rotation, offsetX, offsetY, region))
+                            continue;
+
+                        foreach (var (dx, dy) in rotation)
+                            marked.Add((offsetX + dx, offsetY + dy));
+                    }
+                }
             }
-            return  matches;
+
+            if (marked.Count == 0)
+                return matches;
+
+            foreach (var cluster in FindClusters(marked))
+            {
+                var (template, _) = FindBestShapeMatchWithPosition(
+                    cluster, LongestRun(cluster, 1, 0), LongestRun(cluster, 0, 1));
+                if (template != null)
+                    matches.Add((template, cluster));
+            }
+            return matches;
         }
-        
+
+        private static int LongestRun(HashSet<(int, int)> cells, int dx, int dy)
+        {
+            int longest = 0;
+            foreach (var (x, y) in cells)
+            {
+                if (cells.Contains((x - dx, y - dy)))
+                    continue;
+
+                int length = 1;
+                while (cells.Contains((x + dx * length, y + dy * length)))
+                    length++;
+
+                longest = Math.Max(longest, length);
+            }
+            return longest;
+        }
+
         public static List<(Piece, int, int)> FindNearlyDamageable(Board board, HashSet<(int, int)> matchSet)
         {
             List<(Piece, int, int)> damageablePieces = new List<(Piece, int, int)>();
@@ -349,20 +388,7 @@ namespace LogicLibrary
 
         public static RocketDirection ResolveRocketDirection(HashSet<(int, int)> matchedCells)
         {
-            int minX = int.MaxValue;
-            int maxX = int.MinValue;
-            int minY = int.MaxValue;
-            int maxY = int.MinValue;
-
-            foreach (var (x, y) in matchedCells)
-            {
-                minX = Math.Min(minX, x);
-                maxX = Math.Max(maxX, x);
-                minY = Math.Min(minY, y);
-                maxY = Math.Max(maxY, y);
-            }
-            bool isHorizontalMatch = (maxX - minX) > (maxY - minY);
-            return isHorizontalMatch ? RocketDirection.Vertical :  RocketDirection.Horizontal;
+            return LongestRun(matchedCells, 1, 0) >= 4 ? RocketDirection.Horizontal : RocketDirection.Vertical;
         }
     }
 

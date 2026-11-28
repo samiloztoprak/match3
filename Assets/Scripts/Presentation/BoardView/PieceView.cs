@@ -5,7 +5,13 @@ public class PieceView : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer _spriteRenderer;
 
+    private static readonly TweenCallback PlayLandingSound = () => AudioManager.Play(SoundId.PieceLand);
     private const float VisualPulseDuration = 0.18f;
+    private const float BreakVisualDuration = 0.2f;
+    private Color _baseColor;
+    private float _breakStartedAt;
+    private System.Action<PieceView> _releaseAfterBreak;
+    public float MergeVisualDuration { get; private set; }
     private Transform _visual;
     private SpecialPiece _idleSpecial;
     private float _visualPulseUntil;
@@ -24,6 +30,7 @@ public class PieceView : MonoBehaviour
     void Awake()
     {
         _visual = _spriteRenderer.transform;
+        _baseColor = _spriteRenderer.color;
         _baseScale = transform.localScale;
     }
 
@@ -43,6 +50,23 @@ public class PieceView : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (_releaseAfterBreak != null)
+        {
+            float progress = Mathf.Clamp01((Time.time - _breakStartedAt) / BreakVisualDuration);
+            float expansion = 1f - (1f - progress) * (1f - progress);
+            _visual.localScale = Vector3.one * Mathf.Lerp(1f, 1.25f, expansion);
+            Color color = _baseColor;
+            color.a *= 1f - progress;
+            _spriteRenderer.color = color;
+            if (progress >= 1f)
+            {
+                var release = _releaseAfterBreak;
+                _releaseAfterBreak = null;
+                release(this);
+            }
+            return;
+        }
+
         if (_idleSpecial == null && _visualPulseUntil == 0f)
             return;
 
@@ -105,7 +129,7 @@ public class PieceView : MonoBehaviour
         transform.localScale = new Vector3(_baseScale.x * width, _baseScale.y * height, _baseScale.z);
     }
     
-    public void MoveTo(Vector3 targetPos, float duration, Ease ease = Ease.OutQuad, bool bounceOnLand = false)
+    public void MoveTo(Vector3 targetPos, float duration, Ease ease = Ease.OutQuad, bool bounceOnLand = false, bool playLandingSound = false)
     {
         _moveTween?.Kill();
 
@@ -117,6 +141,8 @@ public class PieceView : MonoBehaviour
 
         Sequence seq = DOTween.Sequence();
         seq.Append(transform.DOMove(targetPos, duration).SetEase(ease));
+        if (playLandingSound)
+            seq.AppendCallback(PlayLandingSound);
         seq.Append(transform.DOPunchPosition(Vector3.up * 0.15f, 0.1f, 1, 0.3f));
         seq.SetTarget(transform);
         _moveTween = seq;
@@ -128,10 +154,25 @@ public class PieceView : MonoBehaviour
         _scaleTween = transform.DOScale(scale, duration).SetEase(ease);
     }
     
-    public void ShrinkAndRelease(float duration, System.Action<PieceView> onComplete)
+    public void MoveToMerge(Vector3 targetPos, float duration)
+    {
+        MergeVisualDuration = duration;
+        MoveTo(targetPos, duration);
+    }
+
+    public void BurstAndRelease(System.Action<PieceView> onComplete)
+    {
+        _moveTween?.Kill();
+        _scaleTween?.Kill();
+        _breakStartedAt = Time.time;
+        _releaseAfterBreak = onComplete;
+        SetSortingOrder(SortingOrders.Explosion - 1);
+    }
+
+    public void ShrinkAndRelease(float duration, System.Action<PieceView> onComplete, float endScaleFactor = 0f)
     {
         _scaleTween?.Kill();
-        _scaleTween = transform.DOScale(Vector3.zero, duration).OnComplete(() => onComplete(this));
+        _scaleTween = transform.DOScale(transform.localScale * endScaleFactor, duration).OnComplete(() => onComplete(this));
     }
     
     public void RefreshSprite(PieceVisualConfig visualConfig, int healthOverride)
@@ -170,6 +211,9 @@ public class PieceView : MonoBehaviour
         _frameTween?.Kill(); _frameTween = null;
         transform.DOKill();
         _idleSpecial = null;
+        MergeVisualDuration = 0f;
+        _releaseAfterBreak = null;
+        _spriteRenderer.color = _baseColor;
         _visualPulseUntil = 0f;
         _visual.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         _visual.localScale = Vector3.one;

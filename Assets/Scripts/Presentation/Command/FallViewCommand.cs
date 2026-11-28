@@ -44,7 +44,7 @@ public class FallViewCommand : IViewCommand
             if (view == null) continue;
 
             float duration = Mathf.Max(MinDuration, Mathf.Abs(toY - fromY) * _secondsPerCell);
-            view.MoveTo(_player.CellToWorld(toX, toY), duration, Ease.InQuad, true);
+            view.MoveTo(_player.CellToWorld(toX, toY), duration, Ease.InQuad, bounceOnLand: true, playLandingSound: true);
         }
     }
 }

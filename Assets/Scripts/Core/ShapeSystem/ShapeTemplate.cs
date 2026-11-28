@@ -8,6 +8,8 @@ public sealed class ShapeTemplate
     public int Priority { get; }
     public HashSet<(int, int)> Cells { get; }
     public PieceKind Produces { get; set; }
+    public Func<int, int, bool> MatchesGroupRuns { get; set; }
+    public bool MarksGroupCells { get; set; }
     public List<HashSet<(int, int)>> Rotations { get; }
     public List<(int maxX, int maxY)> RotationBounds { get; }
     

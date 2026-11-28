@@ -226,6 +226,76 @@ namespace Tests.EditMode
         }
 
         [Test]
+        public void FindMatches_CrossedTriples_CreateOneTnt()
+        {
+            var cells = new HashSet<(int, int)> { (0, 1), (1, 1), (2, 1), (1, 0), (1, 2) };
+
+            var matches = LogicLibrary.MatchLogic.FindAllShapeMatchesInRegion(cells);
+
+            Assert.AreEqual(1, matches.Count);
+            Assert.AreEqual("cross-shape", matches[0].template.Name);
+            Assert.AreEqual(PieceKind.Tnt, matches[0].template.Produces);
+            CollectionAssert.AreEquivalent(cells, matches[0].cells);
+        }
+
+        [Test]
+        public void FindMatches_FourWithPerpendicularTriple_PrefersTnt()
+        {
+            var cells = new HashSet<(int, int)> { (0, 1), (1, 1), (2, 1), (3, 0), (3, 1), (3, 2) };
+
+            var matches = LogicLibrary.MatchLogic.FindAllShapeMatchesInRegion(cells);
+
+            Assert.AreEqual(1, matches.Count);
+            Assert.AreEqual(PieceKind.Tnt, matches[0].template.Produces);
+            CollectionAssert.AreEquivalent(cells, matches[0].cells);
+        }
+
+        [Test]
+        public void FindMatches_LongLineCrossingTriple_CreateOneLightBall()
+        {
+            var cells = new HashSet<(int, int)> { (2, 0), (2, 2) };
+            for (int x = 0; x < 6; x++)
+                cells.Add((x, 1));
+
+            var matches = LogicLibrary.MatchLogic.FindAllShapeMatchesInRegion(cells);
+
+            Assert.AreEqual(1, matches.Count);
+            Assert.AreEqual(PieceKind.LightBall, matches[0].template.Produces);
+            CollectionAssert.AreEquivalent(cells, matches[0].cells);
+        }
+
+        [TestCase(false, RocketDirection.Horizontal)]
+        [TestCase(true, RocketDirection.Vertical)]
+        public void FindMatches_FourOverlappingSquare_CreateRocketAlongTheLine(bool vertical, RocketDirection expected)
+        {
+            var cells = new HashSet<(int, int)>();
+            for (int i = 0; i < 4; i++)
+                cells.Add(vertical ? (0, i) : (i, 0));
+            cells.Add((1, 1));
+            cells.Add(vertical ? (1, 0) : (0, 1));
+
+            var matches = LogicLibrary.MatchLogic.FindAllShapeMatchesInRegion(cells);
+
+            Assert.AreEqual(1, matches.Count);
+            Assert.AreEqual(PieceKind.Rocket, matches[0].template.Produces);
+            Assert.AreEqual(expected, LogicLibrary.MatchLogic.ResolveRocketDirection(matches[0].cells));
+            CollectionAssert.AreEquivalent(cells, matches[0].cells);
+        }
+
+        [Test]
+        public void FindMatches_FourWithUnmatchedNeighbor_ExcludesTheNeighbor()
+        {
+            var cells = new HashSet<(int, int)> { (0, 0), (1, 0), (2, 0), (3, 0), (1, 1) };
+
+            var matches = LogicLibrary.MatchLogic.FindAllShapeMatchesInRegion(cells);
+
+            Assert.AreEqual(1, matches.Count);
+            Assert.AreEqual(PieceKind.Rocket, matches[0].template.Produces);
+            Assert.AreEqual(4, matches[0].cells.Count);
+            Assert.IsFalse(matches[0].cells.Contains((1, 1)));
+        }
+
+        [Test]
         public void FindMatches_StaircaseShape_ReturnsNoMatch()
         {
             Board board = new Board(3, 3);

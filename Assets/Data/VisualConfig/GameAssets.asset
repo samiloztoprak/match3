@@ -20,12 +20,20 @@ MonoBehaviour:
   PropellerAnimation: {fileID: 11400000, guid: bef7f603029ea74488ec9facf12fccdb, type: 2}
   GoalIcons: {fileID: 11400000, guid: bd216404b97167743bac1d081281ad5f, type: 2}
   Wheel: {fileID: 11400000, guid: 5fc31a288f0ca0f4698c2d1a8e667dde, type: 2}
+  SpecialCreatedEffect: {fileID: 570832250925526149, guid: dcd90c4976197424b9958a7c54b6bb8c, type: 3}
+  SpecialCreatedEffectScale: 0.1
   RocketActivation: {fileID: 2151119278267167874, guid: 89f0e678dd15dc740b17efb4b64b5ee3, type: 3}
   TntExplosion: {fileID: 6683318824054819131, guid: 3f74d0a9958f84d4996f9b723f75322c, type: 3}
+  TntImpactEffect: {fileID: 570832250925526149, guid: dcd90c4976197424b9958a7c54b6bb8c, type: 3}
+  TntImpactEffectScale: 0.18
   LightBeam: {fileID: 6678387600696547443, guid: 881b7086c8df30b479007379810ecd69, type: 3}
   LightBallActivation: {fileID: 2626565312509515975, guid: e64c942907194f14c981b7129f5728c7, type: 3}
   PropellerActivation: {fileID: 4182894333919953439, guid: 50b5c26630829044bb5464bb92e099e5, type: 3}
+  PropellerLandingEffect: {fileID: 8176850701479282266, guid: b219c04f384e7f345bb8ae1fef443965, type: 3}
+  PropellerLandingEffectScale: 0.06
   LightBallComboCharge: {fileID: 2626565312509515975, guid: c221b34e06d6d3e4fadd7ecbcf756371, type: 3}
+  LightBallComboStartEffect: {fileID: 2219189024081856779, guid: 895c6d094b6b213418cddcfb520298e9, type: 3}
+  LightBallComboStartEffectScale: 0.11
   Hammer: {fileID: 4571388776048433953, guid: b8c44ce7ebde53a4aa5851469707ad9a, type: 3}
   HammerImpact: {fileID: 1317046582944282590, guid: b27424b493ee0994dbe8481e2c8a9ec0, type: 3}
   GoalSlot: {fileID: 6369549598773532538, guid: a9a4521856d51034cab8d8f5612ad3c0, type: 3}

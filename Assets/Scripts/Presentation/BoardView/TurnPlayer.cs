@@ -270,7 +270,28 @@ public class TurnPlayer : MonoBehaviour
         PlayEffect(_assets.BreakEffects.GetHit(piece), position);
     }
 
-    private void PlayEffect(ParticleSystem prefab, Vector3 position)
+    public void SpawnSpecialCreatedEffect(Vector3 position)
+    {
+        // The prefab emits once and its longest particle lives for 0.23 seconds.
+        PlayEffect(_assets.SpecialCreatedEffect, position, _assets.SpecialCreatedEffectScale, releaseAfter: 0.3f);
+    }
+
+    public void SpawnPropellerLandingEffect(Vector3 position)
+    {
+        PlayEffect(_assets.PropellerLandingEffect, position, _assets.PropellerLandingEffectScale, releaseAfter: 1.05f);
+    }
+
+    public void SpawnLightBallComboStartEffect(Vector3 position)
+    {
+        PlayEffect(_assets.LightBallComboStartEffect, position, _assets.LightBallComboStartEffectScale, releaseAfter: 0.75f);
+    }
+
+    public void SpawnTntImpactEffect(Vector3 position)
+    {
+        PlayEffect(_assets.TntImpactEffect, position, _assets.TntImpactEffectScale, releaseAfter: 0.3f);
+    }
+
+    private void PlayEffect(ParticleSystem prefab, Vector3 position, float scale = 1f, float? releaseAfter = null)
     {
         if (prefab == null || _effects == null)
         {
@@ -278,9 +299,18 @@ public class TurnPlayer : MonoBehaviour
         }
         
         ParticleSystem effect = _effects.Spawn(prefab, position);
-        effect.Clear(true);
+        if (releaseAfter.HasValue)
+        {
+            effect.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            effect.transform.localScale = prefab.transform.localScale * scale;
+        }
+        else
+        {
+            effect.Clear(true);
+        }
+
         effect.Play(true);
-        StartCoroutine(ReleaseEffectAfter(effect, effect.main.duration + effect.main.startLifetime.constantMax));
+        StartCoroutine(ReleaseEffectAfter(effect, releaseAfter ?? (effect.main.duration + effect.main.startLifetime.constantMax)));
     }
 
     private IEnumerator ReleaseEffectAfter(ParticleSystem effect, float delay)

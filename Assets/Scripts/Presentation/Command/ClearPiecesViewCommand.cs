@@ -62,8 +62,19 @@ public class ClearPiecesViewCommand : IViewCommand
                 continue;
             }
             _player.UnregisterView(hit.PieceId);
-            view.ShrinkAndRelease(_shrinkDuration, v => _player.ReleasePooled(v));
-            _player.SpawnBreakEffect(piece, position);
+            if (piece.VisualType == PieceVisualType.Standard && view.MergeVisualDuration > 0f)
+            {
+                view.ShrinkAndRelease(view.MergeVisualDuration, _player.ReleasePooled, endScaleFactor: 0.6f);
+            }
+            else
+            {
+                if (piece.VisualType == PieceVisualType.Standard)
+                    view.BurstAndRelease(_player.ReleasePooled);
+                else
+                    view.ShrinkAndRelease(_shrinkDuration, _player.ReleasePooled);
+
+                _player.SpawnBreakEffect(piece, position);
+            }
 
             if (flyer != null && flyer.TryFly(piece, position, flyIndex * GoalFlyStagger))
             {

@@ -36,6 +36,18 @@ public static class ShapeDefinitions
             Produces = PieceKind.Tnt 
         });
         
+        ShapeRegistry.RegisterTemplate(new ShapeTemplate("Cross-Shape", priority: 39,
+            matrix: new bool[,]
+            {
+                { false, true, false },
+                { true, true, true },
+                { false, true, false },
+            })
+        {
+            Produces = PieceKind.Tnt,
+            MatchesGroupRuns = (horizontal, vertical) => horizontal >= 3 && vertical >= 3
+        });
+
         ShapeRegistry.RegisterTemplate(new ShapeTemplate("Square-Shape", priority: 20, 
             matrix: new bool[,]
             {
@@ -43,7 +55,8 @@ public static class ShapeDefinitions
                 { true, true},
             })
         {
-            Produces = PieceKind.Propeller  
+            Produces = PieceKind.Propeller,
+            MarksGroupCells = true
         });
         
         ShapeRegistry.RegisterTemplate(new ShapeTemplate("Line3-Shape", priority: 1, 
@@ -52,7 +65,8 @@ public static class ShapeDefinitions
                 { true, true, true }
             })
         {
-            Produces = PieceKind.Normal 
+            Produces = PieceKind.Normal,
+            MarksGroupCells = true
         });
 
         ShapeRegistry.RegisterTemplate(new ShapeTemplate("Line4-Shape", priority: 30, 

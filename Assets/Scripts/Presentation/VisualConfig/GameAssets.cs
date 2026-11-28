@@ -21,12 +21,20 @@ public class GameAssets : ScriptableObject
     public WheelConfig Wheel;
     
     [Header("Activation views")]
+    public ParticleSystem SpecialCreatedEffect;
+    [Min(0.01f)] public float SpecialCreatedEffectScale = 0.1f;
     public RocketActivationView RocketActivation;
     public ExplosionActivationView TntExplosion;
+    public ParticleSystem TntImpactEffect;
+    [Min(0.01f)] public float TntImpactEffectScale = 0.18f;
     public LightBeamView LightBeam;
     public LightBallActivationView LightBallActivation; 
     public PropellerActivationView PropellerActivation;
+    public ParticleSystem PropellerLandingEffect;
+    [Min(0.01f)] public float PropellerLandingEffectScale = 0.06f;
     public LightBallActivationView LightBallComboCharge;
+    public ParticleSystem LightBallComboStartEffect;
+    [Min(0.01f)] public float LightBallComboStartEffectScale = 0.11f;
     
     [Header("Boosters")]
     public SpriteRenderer Hammer;

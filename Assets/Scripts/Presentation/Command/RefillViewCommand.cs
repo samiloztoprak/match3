@@ -58,7 +58,7 @@ public class RefillViewCommand : IViewCommand
             PieceView view = _player.SpawnPieceView(new ColoredPiece(pieceId, color), spawnPos);
 
             float duration = Mathf.Max(MinDuration, cells * _secondsPerCell);
-            view.MoveTo(_player.CellToWorld(toX, toY), duration, Ease.InQuad, true);
+            view.MoveTo(_player.CellToWorld(toX, toY), duration, Ease.InQuad, bounceOnLand: true, playLandingSound: true);
         }
     }
 }

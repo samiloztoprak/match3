@@ -22,6 +22,10 @@ public class PropellerComboFlyViewCommand : IViewCommand
         AudioManager.Play(SoundId.Propeller);
 
         PropellerActivationView view = _player.SpawnPropellerActivation(_origin);
-        view.Fly(_target, _flightDuration, _player.PropellerConfig, () => _player.ReleasePropellerActivation(view));
+        view.Fly(_target, _flightDuration, _player.PropellerConfig, () =>
+        {
+            _player.ReleasePropellerActivation(view);
+            _player.SpawnPropellerLandingEffect(_target);
+        });
     }
 }

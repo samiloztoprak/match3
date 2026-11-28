@@ -8,7 +8,7 @@ public class LightBallLightBallComboPresenter : IActivationPresenter
         float charge = ActivationTiming.LightBallComboChargeMs / 1000f;
         Vector3 origin = player.CellToWorld(data.X, data.Y);
 
-        timeline.Add((t, new LightBallActivationViewCommand(player, origin, charge, player.LightBallComboChargePrefab)));
+        timeline.Add((t, new LightBallActivationViewCommand(player, origin, charge, player.LightBallComboChargePrefab, playComboStartEffect: true)));
         timeline.Add((t + charge, new ShakeViewCommand(player, 0.8f)));
 
         int maxRing = 0;

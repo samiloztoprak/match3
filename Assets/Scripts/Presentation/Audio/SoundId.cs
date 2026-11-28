@@ -20,5 +20,6 @@ public enum SoundId
     Lose = 17,
     WheelTick = 18,
     RewardReveal = 19,
-    RewardArrive = 20
+    RewardArrive = 20,
+    PieceLand = 22
 }

@@ -42,8 +42,8 @@ MonoBehaviour:
   - Id: 4
     Clips:
     - {fileID: 8300000, guid: 27becd87fc2db794091c24a6f51f2b01, type: 3}
-    Volume: 0.115
-    PitchVariation: 0.008
+    Volume: 0.004
+    PitchVariation: 0.0221
     MinInterval: 0.18
   - Id: 5
     Clips:
@@ -141,3 +141,9 @@ MonoBehaviour:
     Volume: 0.098
     PitchVariation: 0.01
     MinInterval: 0.12
+  - Id: 22
+    Clips:
+    - {fileID: 8300000, guid: eec672f9aeec4217a3e563fe2e42e2ca, type: 3}
+    Volume: 0.025
+    PitchVariation: 0
+    MinInterval: 0.07

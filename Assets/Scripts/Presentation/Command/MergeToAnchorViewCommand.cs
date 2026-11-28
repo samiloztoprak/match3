@@ -26,7 +26,7 @@ public class MergeToAnchorViewCommand : IViewCommand
         foreach (int mergedId in _mergedIds)
         {
             PieceView view = _player.GetView(mergedId);
-            view?.MoveTo(_anchorPos, _duration);
+            view?.MoveToMerge(_anchorPos, _duration);
         }
     }
 }
