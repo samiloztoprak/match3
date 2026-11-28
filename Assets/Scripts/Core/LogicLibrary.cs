@@ -532,7 +532,7 @@ namespace LogicLibrary
                     
                     if(piece == null)
                     {
-                        PieceColor newPieceColor = PickNonMatchingColor(board, x, y, random);
+                        PieceColor newPieceColor = board.Colors[random.Next(board.Colors.Count)];
                         Piece newPiece = new ColoredPiece(board.NextId(), newPieceColor);
                         board.SetCell(x, y, newPiece);
                         collectedMovement.Add((newPiece.Id, newPiece.Color, x, y));

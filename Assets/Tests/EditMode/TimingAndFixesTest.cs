@@ -42,8 +42,8 @@ namespace Tests.EditMode
             }
 
             Assert.AreEqual(5, byX.Count);
-            Assert.AreEqual(ActivationTiming.TapActivationMs, byX[2], 0.01f, "rocket's own cell");
-            float rocketStart = ActivationTiming.TapActivationMs + ActivationTiming.RocketChargeMs;
+            Assert.AreEqual(ActivationTiming.RocketPropellerTapMs, byX[2], 0.01f, "rocket's own cell");
+            float rocketStart = ActivationTiming.RocketPropellerTapMs + ActivationTiming.RocketChargeMs;
             Assert.AreEqual(rocketStart + ActivationTiming.RocketMsPerCell, byX[1], 0.01f);
             Assert.AreEqual(rocketStart + ActivationTiming.RocketMsPerCell, byX[3], 0.01f);
             Assert.AreEqual(rocketStart + ActivationTiming.RocketMsPerCell * 2, byX[0], 0.01f);
@@ -151,7 +151,7 @@ namespace Tests.EditMode
             Assert.IsNotNull(rocketActivation);
             Assert.IsNotNull(tntActivation);
 
-            float rocketHitAtTnt = ActivationTiming.TapActivationMs
+            float rocketHitAtTnt = ActivationTiming.RocketPropellerTapMs
                                     + ActivationTiming.RocketChargeMs
                                     + ActivationTiming.RocketMsPerCell * 4;
             float expectedTntStart = rocketHitAtTnt + ActivationTiming.ChainDelayMs;

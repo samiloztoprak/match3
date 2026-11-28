@@ -255,7 +255,7 @@ Bir restoranın menüsü gibi düşün. Garson (`TurnResolver`) yemeğin nasıl 
 
 `ComboActivationRegistry` anahtarı sıralar: Roket + TNT ile TNT + Roket aynı kayıttır. 10 kombinasyonun hepsi kayıtlı. Işık topunun roket, TNT ve pervaneyle komboları aynı sınıfı (`LightBallDefaultCombo`) kullanır: en yaygın rengi o türe çevirir.
 
-Patlama alanlarının boyutları `ActivationArea.cs`'te sabit olarak durur (örneğin `TntRadius = 1` → 3×3, `TntComboRadius = 3` → 7×7). Bir alanı değiştirmek için sadece bu sayıyı değiştirirsin.
+Patlama alanlarının boyutları `ActivationArea.cs`'te sabit olarak durur (örneğin `TntRadius = 2` → 5×5, `TntComboRadius = 4` → 9×9). Bir alanı değiştirmek için sadece bu sayıyı değiştirirsin.
 
 ### Booster'lar
 

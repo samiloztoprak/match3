@@ -201,9 +201,14 @@ public static class TurnResolver
                 if (comboEffect.FlightTargets != null && comboEffect.FlightTargets.Count > 0)
                 {
                     flightTargets = new List<(int x, int y, float timeMs)>();
-                    foreach (var (fx, fy) in comboEffect.FlightTargets)
+                    bool doublePropeller = kindA == PieceKind.Propeller && kindB == PieceKind.Propeller;
+                    for (int i = 0; i < comboEffect.FlightTargets.Count; i++)
                     {
-                        flightTargets.Add((fx, fy, ActivationTiming.PropellerFlightMs));
+                        var (fx, fy) = comboEffect.FlightTargets[i];
+                        float flightMs = ActivationTiming.PropellerFlightMs;
+                        if (doublePropeller)
+                            flightMs += i * ActivationTiming.PropellerComboFlightStepMs;
+                        flightTargets.Add((fx, fy, flightMs));
                     }
                 }
 
@@ -266,7 +271,10 @@ public static class TurnResolver
 
             if (tapIsSpecial)
             {
-                pending.Enqueue(new PendingActivation(atTap, tapCommand.SourcePosition.x, tapCommand.SourcePosition.y, null, ActivationTiming.TapActivationMs));
+                float tapDelay = GetKind(atTap) is PieceKind.Rocket or PieceKind.Propeller
+                    ? ActivationTiming.RocketPropellerTapMs
+                    : ActivationTiming.TapActivationMs;
+                pending.Enqueue(new PendingActivation(atTap, tapCommand.SourcePosition.x, tapCommand.SourcePosition.y, null, tapDelay));
             }
         }
 
@@ -321,6 +329,7 @@ public static class TurnResolver
         }
         
         int iteration = 0;
+        int scoringCascade = 0;
         while (true)
         {
             List<(ShapeTemplate template, HashSet<(int, int)> cells)> matches = MatchLogic.FindMatches(board);
@@ -338,7 +347,7 @@ public static class TurnResolver
             }
 
             float matchTimeMs = iteration == 0 && specialActivated && matches.Count > 0
-                ? LastActivationImpactMs(result) + ActivationTiming.PostActivationMatchDelayMs
+                ? LastActivationImpactMs(result)
                 : 0f;
 
             HashSet<(int, int)> matchSet = new HashSet<(int, int)>();
@@ -379,6 +388,12 @@ public static class TurnResolver
             result.Add(damageData);
             result.Add(clearOverlayData);
             
+            if (matches.Count > 0)
+            {
+                scoringCascade++;
+                clearStepData.MatchScores = new List<(float, float, int, int)>(matches.Count);
+            }
+
             var anchorHints = new List<(int x, int y)>();
             if (iteration == 0 && command is SwapCommand swapCommand)
             {
@@ -389,6 +404,17 @@ public static class TurnResolver
             foreach (var (template, cells) in matches)
             {
                 bool producesSpecial = template.Produces != PieceKind.Normal;
+                float centerX = 0f;
+                float centerY = 0f;
+                int count = cells.Count;
+                foreach (var (x, y) in cells)
+                {
+                    centerX += x;
+                    centerY += y;
+                }
+
+                int points = count * (10 + 5 * (scoringCascade - 1)) + (producesSpecial ? 50 : 0);
+                clearStepData.MatchScores.Add((centerX / count, centerY / count, points, scoringCascade));
                 if (!producesSpecial)
                 {
                     foreach (var cell in cells)
@@ -541,7 +567,7 @@ public static class TurnResolver
     private static ClearPieceData ClearCellsAndEnqueueChains(Board board, IEnumerable<(int x, int y, float timeMs)> cells, Queue<PendingActivation> pending, HashSet<int> excludeFromChain, DamagePieceData damageData,
         ClearOverlayData clearOverlayData, GoalProgressData goalProgress, float baseTimeMs)
     {
-        var clearPieceData = new ClearPieceData();
+        var clearPieceData = new ClearPieceData { ScoreEachHit = true };
         var hitOverlays = new HashSet<OverlayPiece>();
         var protectedCells = new HashSet<(int x, int y)>(); 
         
@@ -689,18 +715,12 @@ public static class TurnResolver
             if (list.Contains(hint)) return hint;
         }
 
-        float cx = 0f, cy = 0f;
-        foreach (var (x, y) in list) { cx += x; cy += y; }
-        cx /= list.Count; cy /= list.Count;
-
-        var best = list[0];
-        float bestDist = float.MaxValue;
-        foreach (var c in list)
+        list.Sort((a, b) =>
         {
-            float d = (c.x - cx) * (c.x - cx) + (c.y - cy) * (c.y - cy);
-            if (d < bestDist) { bestDist = d; best = c; }
-        }
-        return best;
+            int rowOrder = b.y.CompareTo(a.y);
+            return rowOrder != 0 ? rowOrder : a.x.CompareTo(b.x);
+        });
+        return list[list.Count / 2];
     }
     
     private static void AddFillSteps(Board board, IRandom random, List<TurnStepData> result)

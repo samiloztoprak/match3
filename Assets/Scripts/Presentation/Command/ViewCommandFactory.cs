@@ -5,7 +5,7 @@ using UnityEngine;
 public static class ViewCommandFactory
 {
     public static List<(float startTime, IViewCommand command)> Build(
-        List<TurnStepData> steps, TurnPlayer player)
+        List<TurnStepData> steps, TurnPlayer player, bool awardScore = true)
     {
         var result = new List<(float, IViewCommand)>();
 
@@ -27,10 +27,11 @@ public static class ViewCommandFactory
             if (t > lastHit) lastHit = t;
         }
 
-        void AddClearHits(List<HitData> hits)
+        void AddClearHits(List<HitData> hits, bool scoreEachHit = false, List<(float x, float y, int points, int cascade)> matchScores = null)
         {
             if (hits == null || hits.Count == 0) return;
             var buckets = new SortedDictionary<float, List<HitData>>();
+            float matchTime = hits[0].TimeMs;
             foreach (HitData hit in hits)
             {
                 if (!buckets.TryGetValue(hit.TimeMs, out var list))
@@ -44,7 +45,8 @@ public static class ViewCommandFactory
             foreach (var pair in buckets)
             {
                 float t = At(pair.Key);
-                result.Add((t, new ClearPiecesViewCommand(pair.Value, player, popDuration)));
+                var scores = pair.Key == matchTime ? matchScores : null;
+                result.Add((t, new ClearPiecesViewCommand(pair.Value, player, popDuration, scoreEachHit, scores)));
                 MarkHit(t);
             }
         }
@@ -95,7 +97,7 @@ public static class ViewCommandFactory
             {
                 case ClearPieceData clear:
                 {
-                    AddClearHits(clear.Hits);
+                    AddClearHits(clear.Hits, awardScore && clear.ScoreEachHit, awardScore ? clear.MatchScores : null);
                     break;
                 }
                 
@@ -198,7 +200,7 @@ public static class ViewCommandFactory
                             ? RocketDirection.Horizontal
                             : RocketDirection.Vertical;
                         float launch = At(booster.TimeMs + ActivationTiming.BoosterLaunchMs);
-                        var fly = new RocketFlyViewCommand(direction, booster.X, booster.Y, player, 0f);
+                        var fly = new RocketFlyViewCommand(direction, booster.X, booster.Y, player, 0f, ActivationTiming.LineBoosterMsPerCell);
                         result.Add((launch, fly));
                         MarkHit(launch + fly.Duration);
                     }

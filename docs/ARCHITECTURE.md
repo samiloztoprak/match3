@@ -276,7 +276,7 @@ Think of a restaurant menu. The waiter (`TurnResolver`) doesn't know how to cook
 
 `ComboActivationRegistry` sorts the key, so Rocket + TNT and TNT + Rocket are the same entry. All 10 pairs are registered. The light ball's combos with rocket, TNT and propeller use the same class (`LightBallDefaultCombo`): it turns the most common color into that type.
 
-Blast sizes are constants in `ActivationArea.cs` (for example `TntRadius = 1` → 3×3, `TntComboRadius = 3` → 7×7). To change an area, you only change this number.
+Blast sizes are constants in `ActivationArea.cs` (for example `TntRadius = 2` → 5×5, `TntComboRadius = 4` → 9×9). To change an area, you only change this number.
 
 ### Boosters
 

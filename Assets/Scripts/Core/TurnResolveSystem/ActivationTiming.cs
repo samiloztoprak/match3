@@ -3,17 +3,19 @@ using System;
 public static class ActivationTiming
 {
     public const float TapActivationMs = 40f;
-    public const float RocketChargeMs = 250f;
-    public const float RocketMsPerCell = 55f;
+    public const float RocketPropellerTapMs = 60f;
+    public const float RocketChargeMs = 120f;
+    public const float LineBoosterMsPerCell = 55f;
+    public const float RocketMsPerCell = 34f;
     
     public const float TntDelayMs = 10f;
     public const float TntRingMs = 180f;
     public const float TntChargeMs = 250f;
     
     public const float ChainDelayMs = 50f;
-    public const float PostActivationMatchDelayMs = 100f;
 
-    public const float PropellerFlightMs = 1000f;
+    public const float PropellerFlightMs = 650f;
+    public const float PropellerComboFlightStepMs = 120f;
 
     public const float LightBallTotalMs = 1100f;
     public const float LightBallStartMs = 250f;

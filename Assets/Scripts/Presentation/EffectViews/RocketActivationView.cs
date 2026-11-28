@@ -12,6 +12,8 @@ public class RocketActivationView : MonoBehaviour
         public string StateName;
     }
     
+    private const float ChargeClipSeconds = 32f / 60f;
+
     [Header("Charge")]
     [SerializeField] private Animator _animator;
     [SerializeField] private SpriteRenderer _animSprite;
@@ -30,29 +32,46 @@ public class RocketActivationView : MonoBehaviour
     }
 
     public void Play(Vector3 direction, float chargeDuration, Vector3 targetA, float durationA, Vector3 targetB, float durationB,
-        System.Action onComplete)
+        float animationSpeed, System.Action onComplete)
     {
         transform.rotation = FaceDirection(direction, -90);
         ResetHead(_headA);
         ResetHead(_headB);
 
-        _animSprite.enabled = true;
-        _animSprite.sortingOrder = SortingOrders.Flight;
-        _animator.enabled = true;
-        _animator.Play(_stateName, 0, 0f);
+        _animSprite.enabled = chargeDuration > 0f;
+        _animator.enabled = chargeDuration > 0f;
+        if (chargeDuration > 0f)
+        {
+            _animSprite.sortingOrder = SortingOrders.Flight;
+            _animator.speed = ChargeClipSeconds / chargeDuration;
+            _animator.Play(_stateName, 0, 0f);
+        }
 
         float totalA = durationA > 0f ? FlightTime(targetA, durationA) : 0f;
         float totalB = durationB > 0f ? FlightTime(targetB, durationB) : 0f;
 
-        Sequence seq = DOTween.Sequence().SetTarget(transform);
-        seq.InsertCallback(chargeDuration, () =>
+        void LaunchHeads()
         {
             _animator.enabled = false;
             _animSprite.enabled = false;
-            if (durationA > 0f) Launch(_headA, targetA, durationA);
-            if (durationB > 0f) Launch(_headB, targetB, durationB);
-        });
-        seq.InsertCallback(chargeDuration + Mathf.Max(totalA, totalB), () => onComplete?.Invoke());
+            if (durationA > 0f) Launch(_headA, targetA, durationA, animationSpeed);
+            if (durationB > 0f) Launch(_headB, targetB, durationB, animationSpeed);
+        }
+
+        float totalDuration = chargeDuration + Mathf.Max(totalA, totalB);
+        if (totalDuration <= 0f)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        if (chargeDuration <= 0f)
+            LaunchHeads();
+
+        Sequence seq = DOTween.Sequence().SetTarget(transform);
+        if (chargeDuration > 0f)
+            seq.InsertCallback(chargeDuration, LaunchHeads);
+        seq.InsertCallback(totalDuration, () => onComplete?.Invoke());
     }
     
     private float FlightTime(Vector3 target, float duration)
@@ -61,7 +80,7 @@ public class RocketActivationView : MonoBehaviour
         return duration * (distance + _overshootDistance) / distance;
     }
     
-    private void Launch(Head head, Vector3 target, float duration)
+    private void Launch(Head head, Vector3 target, float duration, float animationSpeed)
     {
         Vector3 start = transform.position;
         Vector3 toTarget = target - start;
@@ -78,6 +97,7 @@ public class RocketActivationView : MonoBehaviour
         if (head.Anim != null)
         {
             head.Anim.enabled = true;
+            head.Anim.speed = animationSpeed;
             head.Anim.Play(head.StateName, 0, 0f);
         }
 

@@ -15,7 +15,7 @@ MonoBehaviour:
   PopDuration: 0.1
   SwapDuration: 0.15
   FallSecondsPerCell: 0.08
-  FallDelay: 0.06
+  FallDelay: 0.03
   MergeDuration: 0.16
   CollectJumpDuration: 0.3
   CollectFlyDuration: 0.55

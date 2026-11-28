@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Pool;
 
@@ -15,6 +16,20 @@ public class TurnPlayer : MonoBehaviour
     [SerializeField] private GoalFlyer _goalFlyer;
     [SerializeField] private SpriteRenderer _targetReticle;
     
+    [SerializeField] private Canvas _scoreCanvas;
+    [SerializeField] private TextMeshProUGUI _scoreLabelPrefab;
+
+    private const int ExtraScoreLabels = 12;
+    private const float ScoreLabelDuration = 1.05f;
+    private TextMeshProUGUI[] _scoreLabels;
+    private Vector2[] _scoreOrigins;
+    private float[] _scoreElapsed;
+    private float[] _scoreScales;
+    private Camera _boardCamera;
+    private int _nextScoreLabel;
+
+    public int Score { get; private set; }
+
     public PropellerAnimationConfig PropellerConfig => _assets.PropellerAnimation;
     public ExplosionActivationView TntExplosionPrefab => _assets.TntExplosion;
     public LightBallActivationView LightBallActivationPrefab => _assets.LightBallActivation;
@@ -48,6 +63,27 @@ public class TurnPlayer : MonoBehaviour
     public void Init(Board board)
     {
         _board = board;
+        Score = 0;
+        _boardCamera = Camera.main;
+        if (_scoreCanvas != null && _scoreLabelPrefab != null)
+        {
+            int capacity = board.Width * board.Height + ExtraScoreLabels;
+            if (_scoreLabels == null)
+            {
+                _scoreLabels = new TextMeshProUGUI[capacity];
+                _scoreOrigins = new Vector2[capacity];
+                _scoreElapsed = new float[capacity];
+                _scoreScales = new float[capacity];
+            }
+
+            for (int i = 0; i < _scoreLabels.Length; i++)
+            {
+                if (_scoreLabels[i] == null)
+                    _scoreLabels[i] = Instantiate(_scoreLabelPrefab, _scoreCanvas.transform);
+
+                _scoreLabels[i].gameObject.SetActive(false);
+            }
+        }
         
         Vector3 defaultScale = _assets.PiecePrefab.transform.localScale;
         _pieceViewPool = new ObjectPool<PieceView>(
@@ -67,6 +103,53 @@ public class TurnPlayer : MonoBehaviour
             maxSize: 200);
     }
     
+    public void ShowClearScore(Vector3 position, int points, float scale, bool gold = false)
+    {
+        Score += points;
+        if (_boardCamera == null || _scoreLabels == null)
+            return;
+
+        Vector3 screen = _boardCamera.WorldToScreenPoint(position);
+        var canvasRect = (RectTransform)_scoreCanvas.transform;
+        Camera uiCamera = _scoreCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _scoreCanvas.worldCamera;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, uiCamera, out Vector2 origin))
+            return;
+
+        int index = _nextScoreLabel;
+        _nextScoreLabel = (index + 1) % _scoreLabels.Length;
+        TextMeshProUGUI label = _scoreLabels[index];
+        _scoreOrigins[index] = origin - canvasRect.rect.center;
+        _scoreElapsed[index] = 0f;
+        label.rectTransform.anchoredPosition = _scoreOrigins[index];
+        _scoreScales[index] = scale;
+        label.rectTransform.localScale = Vector3.one * (scale * 1.15f);
+        label.color = gold ? new Color32(255, 224, 102, 255) : Color.white;
+        label.alpha = 1f;
+        label.SetText("+{0:0}", points);
+        label.gameObject.SetActive(true);
+    }
+
+    private void Update()
+    {
+        if (_scoreLabels == null)
+            return;
+
+        for (int i = 0; i < _scoreLabels.Length; i++)
+        {
+            TextMeshProUGUI label = _scoreLabels[i];
+            if (label == null || !label.gameObject.activeSelf)
+                continue;
+
+            _scoreElapsed[i] += Time.deltaTime;
+            float progress = Mathf.Clamp01(_scoreElapsed[i] / ScoreLabelDuration);
+            label.rectTransform.anchoredPosition = _scoreOrigins[i] + Vector2.up * (175f * progress);
+            label.rectTransform.localScale = Vector3.one * (_scoreScales[i] * Mathf.Lerp(1.15f, 1f, Mathf.Clamp01(progress / 0.2f)));
+            label.alpha = 1f - Mathf.InverseLerp(0.62f, 1f, progress);
+            if (progress >= 1f)
+                label.gameObject.SetActive(false);
+        }
+    }
+
     private void OnValidate()
     {
         if (_effects == null) _effects = GetComponent<EffectSpawner>();
@@ -104,7 +187,7 @@ public class TurnPlayer : MonoBehaviour
         _boardOffset = offset;
     }
     
-    public Vector3 CellToWorld(int x, int y)
+    public Vector3 CellToWorld(float x, float y)
     {
         float offsetX = (_board.Width - 1) / 2f;
         float offsetY = (_board.Height - 1) / 2f;
@@ -248,9 +331,9 @@ public class TurnPlayer : MonoBehaviour
         yield return PlayCommands(commands);
     }
     
-    public IEnumerator PlayTapTurn(List<TurnStepData> steps)
+    public IEnumerator PlayTapTurn(List<TurnStepData> steps, bool awardScore = true)
     {
-        yield return PlayCommands(ViewCommandFactory.Build(steps, this));
+        yield return PlayCommands(ViewCommandFactory.Build(steps, this, awardScore));
     }
     
     public IEnumerator PlayShuffleTurn(List<TurnStepData> steps)

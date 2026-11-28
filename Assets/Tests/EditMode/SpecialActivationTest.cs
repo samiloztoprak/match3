@@ -68,7 +68,7 @@ namespace Tests.EditMode
         }
 
         [Test]
-        public void Tnt_SwapActivation_Clears3x3Area()
+        public void Tnt_SwapActivation_Clears5x5Area()
         {
             Board board = new Board(5, 5);
 
@@ -113,8 +113,8 @@ namespace Tests.EditMode
             Assert.IsTrue(clearedIds.Contains(p11.Id));
             Assert.IsTrue(clearedIds.Contains(p23.Id));
 
-            Assert.IsFalse(clearedIds.Contains(p00.Id));
-            Assert.IsFalse(clearedIds.Contains(p44.Id));
+            Assert.IsTrue(clearedIds.Contains(p00.Id));
+            Assert.IsTrue(clearedIds.Contains(p44.Id));
         }
 
         [Test]
@@ -156,7 +156,7 @@ namespace Tests.EditMode
         }
 
         [Test]
-        public void Combo_TntTnt_ClearsRadius3Area()
+        public void Combo_TntTnt_ClearsRadius4Area()
         {
             Board board = new Board(3, 11);
 
@@ -212,15 +212,14 @@ namespace Tests.EditMode
 
             var command = new SwapCommand(board, 0, 5, 1, 5);
             var result = TurnResolver.Resolve(board, command);
-            var clearedIds = CollectClearedIds(result);
+            var clearedIds = CollectClearedIds(result.TakeWhile(step => step is not FallStepData).ToList());
 
-            Assert.AreEqual(3, ActivationArea.TntComboRadius, "This board is built for radius 3; update the test if the radius changes");
-
-            Assert.IsTrue(clearedIds.Contains(p1y2.Id), "exactly 3 away (edge of the blast) should be cleared");
+            Assert.IsTrue(clearedIds.Contains(p1y2.Id));
             Assert.IsTrue(clearedIds.Contains(p1y8.Id));
-
-            Assert.IsFalse(clearedIds.Contains(p1y1.Id), "4 away should be outside the blast");
-            Assert.IsFalse(clearedIds.Contains(p19.Id));
+            Assert.IsTrue(clearedIds.Contains(p1y1.Id), "4 away is the edge of the blast");
+            Assert.IsTrue(clearedIds.Contains(p19.Id));
+            Assert.IsFalse(clearedIds.Contains(p1y0.Id), "5 away is outside the blast");
+            Assert.IsFalse(clearedIds.Contains(p110.Id));
         }
 
         [Test]
@@ -450,8 +449,8 @@ namespace Tests.EditMode
             Assert.IsTrue(clearedIds.Contains(p11.Id));
             Assert.IsTrue(clearedIds.Contains(p33.Id));
 
-            Assert.IsFalse(clearedIds.Contains(p00.Id));
-            Assert.IsFalse(clearedIds.Contains(p44.Id));
+            Assert.IsTrue(clearedIds.Contains(p00.Id));
+            Assert.IsTrue(clearedIds.Contains(p44.Id));
         }
 
         [Test]
@@ -526,6 +525,27 @@ namespace Tests.EditMode
             return board;
         }
         
+        [Test]
+        public void MatchWithoutSwap_PropellerSpawnsAtMiddleOfBottomFirstOrder()
+        {
+            var board = new Board(5, 5);
+            var colors = new[] { PieceColor.Blue, PieceColor.Green, PieceColor.Yellow };
+            for (int x = 0; x < 5; x++)
+            for (int y = 0; y < 5; y++)
+                board.SetCell(x, y, new ColoredPiece(board.NextId(), colors[(x + 2 * y) % 3]));
+
+            for (int x = 1; x <= 2; x++)
+            for (int y = 1; y <= 2; y++)
+                board.SetCell(x, y, new ColoredPiece(board.NextId(), PieceColor.Red));
+
+            var result = TurnResolver.Resolve(board, null, new SystemRandom(1));
+
+            var created = result.OfType<SpecialCreatedData>().First();
+            Assert.AreEqual(PieceKind.Propeller, created.Kind);
+            Assert.AreEqual(1, created.X);
+            Assert.AreEqual(1, created.Y);
+        }
+
         [Test]
         public void Swap_PassivePieceMakesMatch_SpecialSpawnsAtItsCell()
         {

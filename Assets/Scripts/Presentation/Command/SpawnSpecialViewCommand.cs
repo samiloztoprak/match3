@@ -20,6 +20,6 @@ public class SpawnSpecialViewCommand : IViewCommand
     public void Execute()
     {
         AudioManager.Play(SoundId.SpecialCreated);
-        _player.SpawnPieceView(_piece, _position);
+        _player.SpawnPieceView(_piece, _position).PlayVisualPulse(0.22f);
     }
 }

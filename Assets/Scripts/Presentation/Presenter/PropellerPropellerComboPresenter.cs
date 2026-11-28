@@ -6,13 +6,13 @@ public class PropellerPropellerComboPresenter : IActivationPresenter
     public float Present(SpecialActivationData data, float t, TurnPlayer player, List<(float, IViewCommand)> timeline)
     {
         Vector3 origin = player.CellToWorld(data.X, data.Y);
-        float flight = ActivationTiming.PropellerFlightMs / 1000f;
         Sprite sprite = data.Piece != null ? player.VisualConfig.GetSprite(data.Piece) : null;
         var config = player.PropellerConfig;
 
         float maxEnd = t;
-        foreach (var (x, y, _) in data.Targets)
+        foreach (var (x, y, flightMs) in data.Targets)
         {
+            float flight = flightMs / 1000f;
             Vector3 targetPos = player.CellToWorld(x, y);
             timeline.Add((t, new PropellerComboFlyViewCommand(origin, targetPos, player, flight)));
             timeline.Add((t + flight, new AreaDamageViewCommand(

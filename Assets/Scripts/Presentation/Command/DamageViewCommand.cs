@@ -33,6 +33,8 @@ public class DamageViewCommand : IViewCommand
             
             _player.SpawnHitEffect(view.Piece, view.transform.position);
             view.RefreshSprite(_player.VisualConfig, healthAfter);
+            if (view.Piece is BoxPiece)
+                view.PlayVisualPulse(0.28f);
         }
     }
 }

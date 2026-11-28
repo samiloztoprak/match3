@@ -268,7 +268,7 @@ public class BoardController : MonoBehaviour
     {
         var allCells = AllCells();
         _turnPlayer.LockCells(allCells);
-        yield return StartCoroutine(_turnPlayer.PlayTapTurn(result));
+        yield return StartCoroutine(_turnPlayer.PlayTapTurn(result, awardScore: false));
         
         _turnPlayer.UnlockCells(allCells);
         yield return StartCoroutine(FinishTurn());
@@ -321,7 +321,7 @@ public class BoardController : MonoBehaviour
 
             int stars = CalculateStars();
             LevelProgress.SaveStars(_levelIndex, stars, _assets.Wheel.StarsPerSpin);
-            _popups.Show<WinPopup>().Setup(_levelIndex + 1, stars);
+            _popups.Show<WinPopup>().Setup(_levelIndex + 1, stars, _turnPlayer.Score);
         }
         else if (_movesRemaining <= 0)
         {

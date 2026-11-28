@@ -23,6 +23,7 @@ public class PropellerActivationView  : MonoBehaviour
         _animator.enabled = true;
         _animSprite.enabled = true;
         _animSprite.sortingOrder = config.FlightSortingOrder;
+        _animator.speed = 1f / duration;
         _animator.Play(_stateName, 0, 0f);
 
         float progress = 0f;

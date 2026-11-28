@@ -6,14 +6,19 @@ public class ClearPiecesViewCommand : IViewCommand
     private const float GoalFlyStagger = 0.04f;
 
     private readonly List<HitData> _hits;
+    private readonly bool _scoreEachHit;
+    private readonly List<(float x, float y, int points, int cascade)> _matchScores;
     private readonly TurnPlayer _player;
     private readonly float _shrinkDuration;
 
     public float Duration => _shrinkDuration;
 
-    public ClearPiecesViewCommand(List<HitData> hits, TurnPlayer player, float shrinkDuration)
+    public ClearPiecesViewCommand(List<HitData> hits, TurnPlayer player, float shrinkDuration,
+        bool scoreEachHit, List<(float x, float y, int points, int cascade)> matchScores)
     {
         _hits = hits;
+        _scoreEachHit = scoreEachHit;
+        _matchScores = matchScores;
         _player = player;
         _shrinkDuration = shrinkDuration;
     }
@@ -21,6 +26,11 @@ public class ClearPiecesViewCommand : IViewCommand
     public void Execute()
     {
         AudioManager.Play(SoundId.Match);
+        if (_matchScores != null)
+        {
+            foreach (var (x, y, points, cascade) in _matchScores)
+                _player.ShowClearScore(_player.CellToWorld(x, y), points, cascade > 1 ? 1.2f : 1f, cascade > 2);
+        }
         
         GoalFlyer flyer = _player.GoalFlyer;
         int flyIndex = 0;
@@ -35,6 +45,8 @@ public class ClearPiecesViewCommand : IViewCommand
             }
 
             Vector3 position = view.transform.position;
+            if (_scoreEachHit)
+                _player.ShowClearScore(position, 10, 0.7f);
             Piece piece = view.Piece;
             CageVisualConfig cage = _player.VisualConfig.Cage;
             if (piece is CagePiece && cage != null && cage.HasFrames)

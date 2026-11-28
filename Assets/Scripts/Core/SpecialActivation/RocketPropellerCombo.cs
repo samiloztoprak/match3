@@ -8,19 +8,20 @@ public sealed class RocketPropellerCombo : IComboActivation
         var (rx, ry) = CellPatterns.PickTarget(board, random, targetPriority, CellPatterns.ToCellSet(takeoff));
         RocketDirection dir = rocketDirection ?? RocketDirection.Horizontal;
 
+        float rocketLaunchMs = ActivationTiming.PropellerFlightMs + ActivationTiming.RocketChargeMs;
         var rocket = new List<(int x, int y, float timeMs)>();
         if (dir == RocketDirection.Horizontal)
         {
             for (int cx = 0; cx < board.Width; cx++)
             {
-                rocket.Add((cx, ry, ActivationTiming.PropellerFlightMs + ActivationTiming.RocketMsPerCell * System.Math.Abs(cx - rx)));
+                rocket.Add((cx, ry, rocketLaunchMs + ActivationTiming.RocketMsPerCell * System.Math.Abs(cx - rx)));
             }
         }
         else
         {
             for (int cy = 0; cy < board.Height; cy++)
             {
-                rocket.Add((rx, cy, ActivationTiming.PropellerFlightMs + ActivationTiming.RocketMsPerCell * System.Math.Abs(cy - ry)));
+                rocket.Add((rx, cy, rocketLaunchMs + ActivationTiming.RocketMsPerCell * System.Math.Abs(cy - ry)));
             }
         }
 

@@ -21,14 +21,14 @@ public sealed class LineBooster : IBoosterEffect
         {
             for (int cx = 0; cx < board.Width; cx++)
             {
-                cells.Add((cx, y, ActivationTiming.RocketMsPerCell * System.Math.Abs(cx - x)));
+                cells.Add((cx, y, ActivationTiming.LineBoosterMsPerCell * System.Math.Abs(cx - x)));
             }
         }
         else
         {
             for (int cy = 0; cy < board.Height; cy++)
             {
-                cells.Add((x, cy, ActivationTiming.RocketMsPerCell * System.Math.Abs(cy - y)));
+                cells.Add((x, cy, ActivationTiming.LineBoosterMsPerCell * System.Math.Abs(cy - y)));
             }
         }
         return cells;

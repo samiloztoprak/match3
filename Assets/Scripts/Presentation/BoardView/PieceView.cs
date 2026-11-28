@@ -3,7 +3,13 @@ using UnityEngine;
 
 public class PieceView : MonoBehaviour
 {
-    private SpriteRenderer _spriteRenderer;
+    [SerializeField] private SpriteRenderer _spriteRenderer;
+
+    private const float VisualPulseDuration = 0.18f;
+    private Transform _visual;
+    private SpecialPiece _idleSpecial;
+    private float _visualPulseUntil;
+    private float _visualPulseStrength;
     private Piece _piece;
     public Piece Piece => _piece;
     private Vector3 _baseScale;
@@ -17,15 +23,71 @@ public class PieceView : MonoBehaviour
     
     void Awake()
     {
-        _spriteRenderer = GetComponent<SpriteRenderer>();
+        _visual = _spriteRenderer.transform;
         _baseScale = transform.localScale;
     }
 
     public void Setup(Piece piece, PieceVisualConfig visualConfig)
     {
         _piece = piece;
+        _idleSpecial = piece as SpecialPiece;
         _frameIndex = 0;
         RefreshSprite(visualConfig);
+    }
+
+    public void PlayVisualPulse(float strength)
+    {
+        _visualPulseUntil = Time.time + VisualPulseDuration;
+        _visualPulseStrength = strength;
+    }
+
+    private void LateUpdate()
+    {
+        if (_idleSpecial == null && _visualPulseUntil == 0f)
+            return;
+
+        float now = Time.time;
+        Vector3 offset = Vector3.zero;
+        Vector3 scale = Vector3.one;
+        float angle = 0f;
+        if (_idleSpecial != null && (_moveTween == null || !_moveTween.IsActive()))
+        {
+            float phase = _idleSpecial.Id;
+            switch (_idleSpecial.Kind)
+            {
+                case PieceKind.Rocket when _idleSpecial is RocketPiece rocket:
+                    Vector3 axis = rocket.Direction == RocketDirection.Horizontal ? Vector3.right : Vector3.up;
+                    offset = axis * (0.004f * Mathf.Sin(now * 9f + phase));
+                    break;
+                case PieceKind.Tnt:
+                    angle = 2.3f * Mathf.Sin(now * 5f + phase);
+                    break;
+                case PieceKind.Propeller:
+                    float flutter = 0.06f * Mathf.Sin(now * 9f + phase);
+                    offset.y = 0.005f * Mathf.Sin(now * 4.5f + phase);
+                    scale = new Vector3(1f + flutter, 1f - flutter, 1f);
+                    break;
+                case PieceKind.LightBall:
+                    angle = 6f * Mathf.Sin(now * 3f + phase);
+                    break;
+            }
+        }
+
+        if (_visualPulseUntil > now)
+        {
+            float remaining = (_visualPulseUntil - now) / VisualPulseDuration;
+            float stretch = Mathf.Sin(remaining * Mathf.PI) * _visualPulseStrength;
+            scale.x *= 1f + stretch * 0.65f;
+            scale.y *= 1f + stretch;
+        }
+        else
+        {
+            _visualPulseUntil = 0f;
+        }
+
+        _visual.localPosition = offset;
+        _visual.localRotation = Quaternion.Euler(0f, 0f, angle);
+        _visual.localScale = scale;
     }
 
     public void RefreshSprite(PieceVisualConfig visualConfig)
@@ -55,7 +117,7 @@ public class PieceView : MonoBehaviour
 
         Sequence seq = DOTween.Sequence();
         seq.Append(transform.DOMove(targetPos, duration).SetEase(ease));
-        seq.Append(transform.DOPunchPosition(Vector3.up * 0.15f, 0.25f, 1, 0.3f));
+        seq.Append(transform.DOPunchPosition(Vector3.up * 0.15f, 0.1f, 1, 0.3f));
         seq.SetTarget(transform);
         _moveTween = seq;
     }
@@ -107,6 +169,10 @@ public class PieceView : MonoBehaviour
         _hintTween?.Kill();  _hintTween = null;
         _frameTween?.Kill(); _frameTween = null;
         transform.DOKill();
+        _idleSpecial = null;
+        _visualPulseUntil = 0f;
+        _visual.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+        _visual.localScale = Vector3.one;
     }
     
     public void PlayFramesTo(Sprite[] frames, int targetFrame, float fps, float catchUpSpeed, System.Action onComplete)

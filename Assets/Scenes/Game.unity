@@ -3838,6 +3838,8 @@ MonoBehaviour:
   _cameraShake: {fileID: 519420033}
   _goalFlyer: {fileID: 1077321450}
   _targetReticle: {fileID: 272894122}
+  _scoreCanvas: {fileID: 856818703}
+  _scoreLabelPrefab: {fileID: 3182784524245226911, guid: b7754c1334ad463f95e51158fb6377ef, type: 3}
 --- !u!114 &1077321449
 MonoBehaviour:
   m_ObjectHideFlags: 0

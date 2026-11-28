@@ -38,12 +38,12 @@ public class WinPopup : PopupView
         _continueButton.onClick.RemoveListener(OnContinue);
     }
 
-    public void Setup(int levelNumber, int stars)
+    public void Setup(int levelNumber, int stars, int score)
     {
         AudioManager.Play(SoundId.Win);
         Haptics.Vibrate();
         
-        _levelText.text = "LEVEL " + levelNumber;
+        _levelText.SetText("LEVEL {0:0}\n<size=55%>SCORE {1:0}</size>", levelNumber, score);
         _completedLevelNumber = levelNumber;
         _starCount = stars;
         foreach (Image star in _stars)

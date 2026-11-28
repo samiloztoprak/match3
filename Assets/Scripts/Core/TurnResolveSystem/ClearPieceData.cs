@@ -8,4 +8,6 @@ public sealed class ClearPieceData : TurnStepData
     }
     
     public List<HitData> Hits;
+    public bool ScoreEachHit;
+    public List<(float x, float y, int points, int cascade)> MatchScores;
 }
