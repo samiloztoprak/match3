@@ -25,8 +25,8 @@ MonoBehaviour:
     stars:
       two: 0
       three: 0
-      twoScore: 7716
-      threeScore: 9496
+      twoScore: 1660
+      threeScore: 1820
     cells:
     - '.........'
     - '2.2.2.2.2'

@@ -25,8 +25,8 @@ MonoBehaviour:
     stars:
       two: 0
       three: 0
-      twoScore: 6588
-      threeScore: 8236
+      twoScore: 1400
+      threeScore: 1600
     cells:
     - '.O.OO.O.'
     - '........'

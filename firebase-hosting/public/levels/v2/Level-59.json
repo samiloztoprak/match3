@@ -1,28 +1,35 @@
 {
   "version": 1,
   "width": 9,
-  "height": 7,
-  "moves": 18,
+  "height": 9,
+  "moves": 32,
   "colors": [
     "Red",
     "Yellow",
     "Blue",
-    "Green"
+    "Green",
+    "Purple"
   ],
   "stars": {
-    "two": 4,
-    "three": 9
+    "two": 0,
+    "three": 0,
+    "twoScore": 2160,
+    "threeScore": 2400
   },
   "cells": [
-    ".#O#.#O#.",
-    ".O.....O.",
-    ".O.....O.",
-    ".O..O..O.",
-    "O..OO...O",
-    "R.#.O.#.R",
-    "..#...#.."
+    ".O.O.O.O.",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    "#.......#"
   ],
   "overlays": [
+    ".........",
+    ".........",
     ".........",
     ".........",
     ".........",
@@ -37,14 +44,26 @@
     ".........",
     ".........",
     ".........",
-    ".........",
+    "ggggggggg",
+    "ggggggggg",
+    "ggggggggg",
     "........."
   ],
   "goals": [
     {
+      "type": "CollectColor",
+      "color": "Green",
+      "count": 25
+    },
+    {
+      "type": "ClearGrass",
+      "color": null,
+      "count": 27
+    },
+    {
       "type": "CollectToy",
       "color": null,
-      "count": 14
+      "count": 4
     }
   ]
 }

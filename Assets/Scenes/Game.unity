@@ -4505,7 +4505,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -1.2999878, y: 0.4000244}
+  m_AnchoredPosition: {x: -1.2999878, y: 0.40014648}
   m_SizeDelta: {x: 17.6, y: 17.3}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1283278553
@@ -7244,7 +7244,7 @@ GameObject:
   - component: {fileID: 1851750871}
   m_Layer: 0
   m_Name: LevelDebugger
-  m_TagString: Untagged
+  m_TagString: EditorOnly
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

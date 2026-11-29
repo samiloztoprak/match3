@@ -25,8 +25,8 @@ MonoBehaviour:
     stars:
       two: 0
       three: 0
-      twoScore: 3804
-      threeScore: 4348
+      twoScore: 2000
+      threeScore: 2200
     cells:
     - '....#....'
     - '...###...'
