@@ -5,6 +5,7 @@ public enum PieceColor
     Red,
     Yellow,
     Blue,
-    Green
+    Green,
+    Purple
 }
 

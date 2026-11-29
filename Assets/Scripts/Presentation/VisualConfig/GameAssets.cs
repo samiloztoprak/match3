@@ -34,8 +34,12 @@ public class GameAssets : ScriptableObject
     [Min(0.01f)] public float PropellerLandingEffectScale = 0.06f;
     public LightBallActivationView LightBallComboCharge;
     public ParticleSystem LightBallComboStartEffect;
-    [Min(0.01f)] public float LightBallComboStartEffectScale = 0.11f;
+    [Min(0.01f)] public float LightBallComboStartEffectScale = 0.2f;
     
+    [Header("Victory")]
+    public ParticleSystem WinConfettiEffect;
+    [Min(0.01f)] public float WinConfettiEffectScale = 0.6f;
+
     [Header("Boosters")]
     public SpriteRenderer Hammer;
     public SpriteRenderer HammerImpact;

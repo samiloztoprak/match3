@@ -39,6 +39,7 @@ public class BoardController : MonoBehaviour
     private GoalTracker _goalTracker;
     private int _movesRemaining;
     private bool _levelEnded;
+    private int _boardScore;
     
     private float _idleTimer;
     private PieceView _hintView1;
@@ -88,7 +89,7 @@ public class BoardController : MonoBehaviour
         _turnPlayer.GoalFlyer.Bind(_hud);
 
         var initialResult = TurnResolver.Resolve(_board, null);
-        ApplyTurnResult(initialResult, false);
+        ApplyTurnResult(initialResult, false, awardScore: false);
         StartCoroutine(PlayInitialTurn(initialResult));
         if (_hasStart && _boosterBar.Selected.HasValue)
         {
@@ -268,13 +269,10 @@ public class BoardController : MonoBehaviour
     {
         var allCells = AllCells();
         _turnPlayer.LockCells(allCells);
-        yield return StartCoroutine(_turnPlayer.PlayTapTurn(result, awardScore: false));
-        
-        _turnPlayer.UnlockCells(allCells);
-        yield return StartCoroutine(FinishTurn());
+        yield return PlayTurnAndCheckShuffle(allCells, _turnPlayer.PlayTapTurn(result, awardScore: false), awardScore: false);
     }
     
-    private void ApplyTurnResult(List<TurnStepData> result, bool consumesMove)
+    private void ApplyTurnResult(List<TurnStepData> result, bool consumesMove, bool awardScore = true)
     {
         if (result.Count == 0)
         {
@@ -288,6 +286,9 @@ public class BoardController : MonoBehaviour
 
         foreach (var step in result)
         {
+            if (awardScore && step is ClearPieceData clear)
+                _boardScore += clear.GetPoints();
+
             if (step is GoalProgressData goalProgress)
             {
                 _goalTracker.ApplyProgress(goalProgress);
@@ -301,13 +302,26 @@ public class BoardController : MonoBehaviour
     
     private IEnumerator FinishTurn()
     {
-        bool ending = _goalTracker.IsComplete() || _movesRemaining <= 0;
-        if (ending)
+        if (_levelEnded)
+            yield break;
+
+        bool won = _goalTracker.IsComplete();
+        if (!won && _movesRemaining > 0)
+            yield break;
+
+        _levelEnded = true;
+        while (_turnPlayer.IsBusy)
+            yield return null;
+
+        yield return StartCoroutine(_turnPlayer.GoalFlyer.WaitForFlights());
+        _hud.SyncGoals(_goalTracker);
+
+        if (_goalTracker.IsComplete() && _assets.WinConfettiEffect != null)
         {
-            _levelEnded = true;
-            yield return StartCoroutine(_turnPlayer.GoalFlyer.WaitForFlights());
-            _hud.SyncGoals(_goalTracker);
+            _turnPlayer.SpawnWinConfetti();
+            yield return new WaitForSeconds(0.8f);
         }
+
         ShowEndGameIfNeeded();
     }
     
@@ -319,9 +333,10 @@ public class BoardController : MonoBehaviour
             _boosterBar.SetInteractable(false);
             LevelEnded?.Invoke(true);
 
-            int stars = CalculateStars();
+            int stars = LevelStars.Rate(_level, _boardScore, _movesRemaining, _extraMovesUsed);
+            int moveBonus = LevelStars.MoveBonus(_movesRemaining);
             LevelProgress.SaveStars(_levelIndex, stars, _assets.Wheel.StarsPerSpin);
-            _popups.Show<WinPopup>().Setup(_levelIndex + 1, stars, _turnPlayer.Score);
+            _popups.Show<WinPopup>().Setup(_levelIndex + 1, stars, _boardScore, moveBonus);
         }
         else if (_movesRemaining <= 0)
         {
@@ -333,38 +348,7 @@ public class BoardController : MonoBehaviour
         }
     }
     
-    private int CalculateStars()
-    {
-        if (_extraMovesUsed)
-        {
-            return 1;
-        }
 
-        LevelStars stars = _level.stars;
-        if (stars != null && stars.three > 0)
-        {
-            if (_movesRemaining >= stars.three)
-            {
-                return 3;
-            }
-            if (_movesRemaining >= stars.two)
-            {
-                return 2;
-            }
-            return 1;
-        }
-
-        float ratio = (float)_movesRemaining / _level.moves;
-        if (ratio >= 0.15f)
-        {
-            return 3;
-        }
-        if (ratio >= 0.05f)
-        {
-            return 2;
-        }
-        return 1;
-    }
 
     private void ContinueWithExtraMoves()
     {
@@ -507,7 +491,7 @@ public class BoardController : MonoBehaviour
         StartCoroutine(PlayTurnAndCheckShuffle(allCells, _turnPlayer.PlayShuffleTurn(steps)));
     }
     
-    private IEnumerator PlayTurnAndCheckShuffle(HashSet<(int x, int y)> lockedCells, IEnumerator turnRoutine)
+    private IEnumerator PlayTurnAndCheckShuffle(HashSet<(int x, int y)> lockedCells, IEnumerator turnRoutine, bool awardScore = true)
     {
         yield return StartCoroutine(turnRoutine);
         _turnPlayer.UnlockCells(lockedCells);
@@ -523,8 +507,8 @@ public class BoardController : MonoBehaviour
             var shuffleSteps = TurnResolver.ResolveShuffle(_board, new SystemRandom(), _goalTracker);
             var allCells = AllCells();
             _turnPlayer.LockCells(allCells);
-            ApplyTurnResult(shuffleSteps, false);
-            yield return StartCoroutine(_turnPlayer.PlayShuffleTurn(shuffleSteps));
+            ApplyTurnResult(shuffleSteps, false, awardScore);
+            yield return StartCoroutine(_turnPlayer.PlayShuffleTurn(shuffleSteps, awardScore));
             _turnPlayer.UnlockCells(allCells);
             yield return StartCoroutine(FinishTurn());
         }
@@ -534,14 +518,22 @@ public class BoardController : MonoBehaviour
     private void ShowHint()
     {
         var move = MoveLogic.FindAvailableMove(_board);
-        if (move == null)
+        Piece first;
+        Piece second = null;
+        if (move.HasValue)
+        {
+            var (x1, y1, x2, y2) = move.Value;
+            first = _board.GetCell(x1, y1);
+            second = _board.GetCell(x2, y2);
+        }
+        else if (MoveLogic.FindAvailableSpecial(_board) is { } special)
+        {
+            first = _board.GetCell(special.x, special.y);
+        }
+        else
         {
             return;
         }
-        
-        var (x1, y1, x2, y2) = move.Value;
-        Piece first = _board.GetCell(x1, y1);
-        Piece second = _board.GetCell(x2, y2);
         _hintView1 = first == null ? null : _turnPlayer.GetView(first.Id);
         _hintView2 = second == null ? null : _turnPlayer.GetView(second.Id);
         _hintView1?.PlayHintPulse();

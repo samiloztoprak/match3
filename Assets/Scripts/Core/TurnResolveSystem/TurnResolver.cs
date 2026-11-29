@@ -155,7 +155,8 @@ public static class TurnResolver
                 }
 
                 var mergeClear = new ClearPieceData();
-                mergeClear.Hits.Add(new HitData(atSource.Id, comboX, comboY, 0f));
+                float sourceClearMs = kindA == PieceKind.LightBall && kindB == PieceKind.LightBall ? comboStartMs : 0f;
+                mergeClear.Hits.Add(new HitData(atSource.Id, comboX, comboY, sourceClearMs));
                 
                 if (comboEffect.Transformed == null)
                 {
@@ -391,6 +392,7 @@ public static class TurnResolver
             if (matches.Count > 0)
             {
                 scoringCascade++;
+                clearStepData.MatchTimeMs = matchTimeMs;
                 clearStepData.MatchScores = new List<(float, float, int, int)>(matches.Count);
             }
 
@@ -403,7 +405,8 @@ public static class TurnResolver
             
             foreach (var (template, cells) in matches)
             {
-                bool producesSpecial = template.Produces != PieceKind.Normal;
+                var anchor = template.Produces != PieceKind.Normal ? PickAnchor(board, cells, anchorHints) : null;
+                var mergedIds = anchor.HasValue ? new List<int>(cells.Count) : null;
                 float centerX = 0f;
                 float centerY = 0f;
                 int count = cells.Count;
@@ -411,71 +414,38 @@ public static class TurnResolver
                 {
                     centerX += x;
                     centerY += y;
+                    Piece piece = board.GetCell(x, y);
+                    if (board.GetOverlayPieceAt(x, y) is LockPiece chain)
+                    {
+                        TryBreakOverlay(board, chain, x, y, matchTimeMs, clearOverlayData, damageData, goalProgress);
+                        continue;
+                    }
+
+                    mergedIds?.Add(piece.Id);
+                    clearStepData.Hits.Add(new HitData(piece.Id, x, y, matchTimeMs));
+                    if (piece.VisualType == PieceVisualType.Standard)
+                        goalProgress.ClearedColors.Add(piece.Color);
+
+                    board.ClearCell(x, y);
+                    TryBreakFloor(board, x, y, matchTimeMs, clearOverlayData, damageData, goalProgress);
                 }
 
-                int points = count * (10 + 5 * (scoringCascade - 1)) + (producesSpecial ? 50 : 0);
+                int points = count * (ClearPieceData.PointsPerHit + 5 * (scoringCascade - 1)) + (anchor.HasValue ? 50 : 0);
                 clearStepData.MatchScores.Add((centerX / count, centerY / count, points, scoringCascade));
-                if (!producesSpecial)
+                if (anchor is { } cell)
                 {
-                    foreach (var cell in cells)
-                    {
-                        Piece piece = board.GetCell(cell.Item1, cell.Item2);
-                        clearStepData.Hits.Add(new HitData(piece.Id, cell.Item1, cell.Item2, matchTimeMs));
-                        if (piece.VisualType == PieceVisualType.Standard)
-                        {
-                            goalProgress.ClearedColors.Add(piece.Color);
-                        }
-                        board.ClearCell(cell.Item1, cell.Item2);
-                        TryBreakFloor(board, cell.Item1, cell.Item2, matchTimeMs, clearOverlayData, damageData, goalProgress);
-                    }
-                }
-                else
-                {
-                    (int, int) anchor = PickAnchor(cells, anchorHints);
-
-                    List<int> mergedIds = new List<int>();
-                    
-                    foreach (var cell in cells)
-                    {
-                        Piece piece = board.GetCell(cell.Item1, cell.Item2);
-                        mergedIds.Add(piece.Id);
-                        
-                        if (piece.VisualType == PieceVisualType.Standard)
-                        {
-                            goalProgress.ClearedColors.Add(piece.Color);
-                        }
-                        
-                        if(cell == anchor)
-                            continue;
-                        
-                        clearStepData.Hits.Add(new HitData(piece.Id, cell.Item1, cell.Item2, matchTimeMs));
-                        board.ClearCell(cell.Item1, cell.Item2);
-                        TryBreakFloor(board, cell.Item1, cell.Item2, matchTimeMs, clearOverlayData, damageData, goalProgress);
-                    }
-                    
-                    Piece anchorPiece = board.GetCell(anchor.Item1, anchor.Item2);
-                    clearStepData.Hits.Add(new HitData(anchorPiece.Id, anchor.Item1, anchor.Item2, matchTimeMs));
-                    board.ClearCell(anchor.Item1, anchor.Item2);
-                    TryBreakFloor(board, anchor.Item1, anchor.Item2, matchTimeMs, clearOverlayData, damageData, goalProgress);
-                    
-                    Piece newSpecial;
-                    if (template.Produces == PieceKind.Rocket)
-                    {
-                        newSpecial = new RocketPiece(board.NextId(), MatchLogic.ResolveRocketDirection(cells));
-                    }
-                    else
-                    {
-                        newSpecial = new SpecialPiece(board.NextId(), template.Produces);
-                    }
-                    board.SetCell(anchor.Item1, anchor.Item2, newSpecial);
+                    Piece newSpecial = template.Produces == PieceKind.Rocket
+                        ? new RocketPiece(board.NextId(), MatchLogic.ResolveRocketDirection(cells))
+                        : new SpecialPiece(board.NextId(), template.Produces);
+                    board.SetCell(cell.x, cell.y, newSpecial);
 
                     result.Add(new SpecialCreatedData
                     {
                         Piece = newSpecial,
                         PieceId = newSpecial.Id,
                         Kind = template.Produces,
-                        X = anchor.Item1,
-                        Y = anchor.Item2,
+                        X = cell.x,
+                        Y = cell.y,
                         MergedIds = mergedIds,
                         TimeMs = matchTimeMs
                     });
@@ -658,7 +628,8 @@ public static class TurnResolver
         bool broken = overlay.ApplyDamage(1);
         if (broken)
         {
-            clearOverlayData.Hits.Add(new HitData(overlay.Id, x, y, timeMs));
+            int? unlockedPieceId = overlay is LockPiece ? board.GetCell(x, y)?.Id : null;
+            clearOverlayData.Hits.Add(new HitData(overlay.Id, x, y, timeMs, unlockedPieceId));
             goalProgress.Increment(overlay.GoalKind);
 
             board.RemoveOverlayPiece(overlay);
@@ -707,9 +678,17 @@ public static class TurnResolver
         }
     }
     
-    private static (int x, int y) PickAnchor(IEnumerable<(int x, int y)> cells, List<(int x, int y)> hints)
+    private static (int x, int y)? PickAnchor(Board board, IEnumerable<(int x, int y)> cells, List<(int x, int y)> hints)
     {
-        var list = new List<(int x, int y)>(cells);
+        var list = new List<(int x, int y)>();
+        foreach (var cell in cells)
+        {
+            if (!BoardLogic.IsPieceLocked(board.GetCell(cell.x, cell.y)))
+                list.Add(cell);
+        }
+
+        if (list.Count == 0)
+            return null;
         foreach (var hint in hints)
         {
             if (list.Contains(hint)) return hint;

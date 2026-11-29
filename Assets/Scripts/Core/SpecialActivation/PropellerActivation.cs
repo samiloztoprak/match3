@@ -9,7 +9,11 @@ public sealed class PropellerActivation : ISpecialActivation
         var cells = new List<(int x, int y, float timeMs)> { (x, y, 0f) };
         var neighborCells = CellPatterns.AddNeighbors(board, x, y, cells);
 
-        var (targetX, targetY) = CellPatterns.PickTarget(board, random, targetPriority, CellPatterns.ToCellSet(cells));
+        var target = CellPatterns.PickTarget(board, random, targetPriority, CellPatterns.ToCellSet(cells));
+        if (!target.HasValue)
+            return new ActivationEffect { Cells = cells, NeighborCells = neighborCells };
+
+        var (targetX, targetY) = target.Value;
 
         var landing = new List<(int x, int y, float timeMs)>
         {

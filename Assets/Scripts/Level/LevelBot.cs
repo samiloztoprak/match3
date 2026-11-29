@@ -25,6 +25,7 @@ public static class LevelBot
     public sealed class RunResult
     {
         public int MovesNeeded = -1;
+        public int BoardScore;
         public string LastGoal; 
         public bool Finished => MovesNeeded >= 0;
     }
@@ -36,7 +37,8 @@ public static class LevelBot
         public float WinRate;
         public int MedianMoves = -1;
         public int SuggestedMoves = -1;
-        public int SuggestedTwoStars, SuggestedThreeStars;
+        public int SuggestedTwoStarScore, SuggestedThreeStarScore;
+        public int MedianFinalScore = -1;
         public string HardestGoal;
         public float HardestGoalShare;
         public int Unfinished;
@@ -78,7 +80,9 @@ public static class LevelBot
             if (!MoveLogic.HasAvailableMove(board))
             {
                 List<string> openBeforeShuffle = OpenGoals(goals);
-                ApplyProgress(TurnResolver.ResolveShuffle(board, random, goals), goals);
+                int shufflePoints = ApplyProgress(TurnResolver.ResolveShuffle(board, random, goals), goals);
+                if (move > 1)
+                    result.BoardScore += shufflePoints;
                 if (goals.IsComplete())
                 {
                     result.MovesNeeded = move - 1;
@@ -98,7 +102,7 @@ public static class LevelBot
             }
 
             List<string> openBefore = OpenGoals(goals);
-            ApplyProgress(TurnResolver.Resolve(board, best.Value.ToCommand(board), random, goals), goals);
+            result.BoardScore += ApplyProgress(TurnResolver.Resolve(board, best.Value.ToCommand(board), random, goals), goals);
 
             if (goals.IsComplete())
             {
@@ -198,16 +202,21 @@ public static class LevelBot
         return depth;
     }
 
-    private static void ApplyProgress(List<TurnStepData> steps, GoalTracker goals)
+    private static int ApplyProgress(List<TurnStepData> steps, GoalTracker goals)
     {
+        int points = 0;
         foreach (TurnStepData step in steps)
         {
+            if (step is ClearPieceData clear)
+                points += clear.GetPoints();
+
             if (step is GoalProgressData progress)
             {
                 goals.ApplyProgress(progress);
-                return;
+                break;
             }
         }
+        return points;
     }
 
     private static List<string> OpenGoals(GoalTracker goals)
@@ -255,12 +264,16 @@ public static class LevelBot
         int target = Percentile(needed, TargetWinRate);
         report.SuggestedMoves = target == int.MaxValue ? -1 : target;
 
-        int three = moveLimit - Percentile(needed, 0.2f);
-        int two = moveLimit - Percentile(needed, 0.5f);
-        if (three >= 1)
+        List<int> winningScores = runs
+            .Where(run => run.Finished && run.MovesNeeded <= moveLimit)
+            .Select(run => run.BoardScore + LevelStars.MoveBonus(moveLimit - run.MovesNeeded))
+            .OrderBy(score => score)
+            .ToList();
+        if (winningScores.Count > 0)
         {
-            report.SuggestedThreeStars = Math.Min(three, moveLimit - 1);
-            report.SuggestedTwoStars = Math.Max(1, Math.Min(two, report.SuggestedThreeStars));
+            report.MedianFinalScore = Percentile(winningScores, 0.5f);
+            report.SuggestedTwoStarScore = Math.Max(1, report.MedianFinalScore);
+            report.SuggestedThreeStarScore = Math.Max(report.SuggestedTwoStarScore, Percentile(winningScores, 0.8f));
         }
 
         var hardest = runs.Where(r => r.LastGoal != null).GroupBy(r => r.LastGoal).OrderByDescending(g => g.Count()).FirstOrDefault();

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using LogicLibrary;
@@ -24,6 +25,73 @@ namespace Tests.EditMode
                 overlays = overlays,
                 floors = floors,
             };
+        }
+
+        [Test]
+        public void PropellerTarget_PrefersThePieceDirectlyBelowAToy()
+        {
+            var board = new Board(2, 2);
+            board.SetCell(0, 0, new ToyPiece(board.NextId()));
+            board.SetCell(0, 1, new ColoredPiece(board.NextId(), PieceColor.Blue));
+            board.SetCell(1, 1, new ColoredPiece(board.NextId(), PieceColor.Red));
+            var tracker = new GoalTracker(board, new List<LevelGoal>
+            {
+                new LevelGoal { Type = GoalType.CollectColor, Color = PieceColor.Red, TargetCount = 1 }
+            });
+
+            Assert.AreEqual((0, 1), CellPatterns.PickTarget(board, new SeqRandom(), tracker));
+        }
+
+        [Test]
+        public void PropellerTarget_CanFreeACagedToy()
+        {
+            var board = new Board(3, 2);
+            var toy = new ToyPiece(board.NextId());
+            board.SetCell(0, 0, toy);
+            board.SetCell(2, 1, new ColoredPiece(board.NextId(), PieceColor.Red));
+            board.AddOverlayPiece(new CagePiece(board.NextId(), 0, 0));
+            BoardLogic.AddFlag(toy, PieceFlags.Locked);
+            var tracker = new GoalTracker(board, new List<LevelGoal>());
+
+            Assert.AreEqual((0, 0), CellPatterns.PickTarget(board, new SeqRandom(), tracker));
+        }
+
+        [Test]
+        public void PropellerTarget_FallbackPrefersNormalPieceAndRespectsExclusions()
+        {
+            var board = new Board(2, 1);
+            board.SetCell(0, 0, new ColoredPiece(board.NextId(), PieceColor.Red));
+            board.SetCell(1, 0, new SpecialPiece(board.NextId(), PieceKind.Tnt));
+            var random = new SeqRandom();
+            var excluded = new HashSet<(int, int)> { (0, 0), (1, 0) };
+
+            Assert.AreEqual((0, 0), CellPatterns.PickTarget(board, random, null));
+            Assert.IsNull(CellPatterns.PickTarget(board, random, null, excluded));
+        }
+
+        [Test]
+        public void Build_RerollsAnOpeningWithNoLegalMove()
+        {
+            var level = Level(new[] { "....", "....", "....", "...." }, colors: new[] { "Red", "Yellow", "Blue", "Green", "Purple" });
+            var firstRoll = new Board(level.width, level.height);
+            firstRoll.SetColors(LevelValidator.ParseColors(level.colors));
+            OrganizationLogic.FillAllEmptyCells(firstRoll, new SystemRandom(21));
+            Assert.IsFalse(MoveLogic.HasAvailableMove(firstRoll));
+
+            Board board = LevelBoardBuilder.Build(level, new SystemRandom(21));
+
+            Assert.IsTrue(MoveLogic.HasAvailableMove(board));
+            Assert.IsEmpty(MatchLogic.FindMatches(board));
+        }
+
+        [Test]
+        public void HasAvailableMove_CountsASpecialThatCanBeTappedWithoutASwap()
+        {
+            var board = new Board(1, 1);
+            board.SetCell(0, 0, new RocketPiece(board.NextId(), RocketDirection.Horizontal));
+
+            Assert.IsNull(MoveLogic.FindAvailableMove(board));
+            Assert.IsTrue(MoveLogic.HasAvailableMove(board));
         }
 
         [Test]
@@ -100,9 +168,25 @@ namespace Tests.EditMode
         }
 
         [Test]
-        public void Validator_RejectsLockOnBoxAndTooManyGoals()
+        public void Build_UsesAuthoredBoxHealthAndCountsAllBoxesAsOneGoalEach()
         {
-            LevelData level = Level(new[] { "B..", "...", "..." }, new[] { "L..", "...", "..." });
+            LevelData level = Level(new[] { "B21", "...", "..." });
+
+            Assert.IsEmpty(LevelValidator.Validate(level));
+            Board board = LevelBoardBuilder.Build(level, new SeqRandom());
+            Assert.AreEqual(3, board.GetCell(0, 0).Health);
+            Assert.AreEqual(2, board.GetCell(1, 0).Health);
+            Assert.AreEqual(1, board.GetCell(2, 0).Health);
+            var tracker = new GoalTracker(board, LevelBoardBuilder.BuildGoals(level));
+            Assert.AreEqual(3, tracker.Goals.Single(goal => goal.Type == GoalType.ClearBox).TargetCount);
+        }
+
+        [TestCase('B')]
+        [TestCase('2')]
+        [TestCase('1')]
+        public void Validator_RejectsLockOnBoxAndTooManyGoals(char boxCode)
+        {
+            LevelData level = Level(new[] { $"{boxCode}..", "...", "..." }, new[] { "L..", "...", "..." });
             level.goals.Add(new LevelGoalData { type = "ClearBox", count = 2 });
 
             var errors = LevelValidator.Validate(level);
@@ -125,14 +209,14 @@ namespace Tests.EditMode
         {
             LevelData level = Level(new[] { "...", "...", "..." });
 
-            level.stars = new LevelStars { two = 5, three = 3 };
-            Assert.IsTrue(LevelValidator.Validate(level).Any(e => e.Contains("Stars")), "two > three must be rejected");
+            level.stars = new LevelStars { twoScore = 500, threeScore = 300 };
+            Assert.IsTrue(LevelValidator.Validate(level).Any(e => e.Contains("Star scores")));
 
-            level.stars = new LevelStars { two = 2, three = 10 };
-            Assert.IsTrue(LevelValidator.Validate(level).Any(e => e.Contains("Stars")), "three >= moves must be rejected");
+            level.stars = new LevelStars { twoScore = 0, threeScore = 1000 };
+            Assert.IsTrue(LevelValidator.Validate(level).Any(e => e.Contains("Star scores")));
 
-            level.stars = new LevelStars { two = 2, three = 4 };
-            Assert.IsFalse(LevelValidator.Validate(level).Any(e => e.Contains("Stars")));
+            level.stars = new LevelStars { twoScore = 200, threeScore = 400 };
+            Assert.IsFalse(LevelValidator.Validate(level).Any(e => e.Contains("Star scores")));
         }
     }
 }

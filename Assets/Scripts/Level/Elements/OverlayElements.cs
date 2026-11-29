@@ -17,7 +17,7 @@ public sealed class LockElement : ILevelElement
         {
             reason = "A lock can't be on a hole.";
         }
-        else if (cell == 'B')
+        else if (LevelElements.Get(LevelLayer.Cell, cell) is BoxElement)
         {
             reason = "A lock can't be on a box.";
         }

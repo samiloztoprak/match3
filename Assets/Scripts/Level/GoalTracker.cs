@@ -119,59 +119,45 @@ public class GoalTracker : ITargetPriority
     {
         Piece piece = board.GetCell(x, y);
         if (piece != null && BoardLogic.IsVoid(piece))
-        {
             return 0;
-        }
-
-        bool isLocked = piece != null && BoardLogic.IsPieceLocked(piece);
-        bool triggersSpecial = piece != null
-                               && piece.VisualType == PieceVisualType.Special && !isLocked;
 
         OverlayPiece overlay = board.GetOverlayPieceAt(x, y);
-        if (overlay != null)
-        {
-            if (piece != null && !triggersSpecial
-                              && overlay.Flags.HasFlag(PieceFlags.DamageableBySpecial)
-                              && overlay.GoalKind.HasValue
-                              && IsGoalActive(overlay.GoalKind.Value, null))
-            {
-                return 3;
-            }
+        bool isLocked = piece != null && BoardLogic.IsPieceLocked(piece);
+        bool damageableOverlay = piece != null && overlay != null
+            && overlay.Flags.HasFlag(PieceFlags.DamageableBySpecial);
+        bool triggersSpecial = piece != null && piece.VisualType == PieceVisualType.Special && !isLocked;
+        bool takesDamage = piece != null && piece.Flags.HasFlag(PieceFlags.DamageableByNeighbor);
 
-            if (isLocked)
-            {
-                return 0;
-            }
+        if (damageableOverlay && !triggersSpecial && overlay.GoalKind.HasValue && IsGoalActive(overlay.GoalKind.Value, null))
+            return 7;
+
+        if (!isLocked && takesDamage && piece.GoalKind.HasValue && IsGoalActive(piece.GoalKind.Value, null))
+            return 7;
+
+        if (IsGoalActive(GoalType.CollectToy, null))
+        {
+            bool freesToy = piece is ToyPiece && damageableOverlay && isLocked;
+            bool blocksToy = y > 0 && board.GetCell(x, y - 1) is ToyPiece toy && !BoardLogic.IsPieceLocked(toy)
+                && (damageableOverlay || (piece != null && !isLocked && BoardLogic.IsPieceTargetableByPropeller(piece)));
+            if (freesToy || blocksToy)
+                return 6;
         }
 
-        bool takesDamage = piece != null
-                           && piece.Flags.HasFlag(PieceFlags.DamageableByNeighbor);
-
-        if (takesDamage && piece.GoalKind.HasValue
-                        && IsGoalActive(piece.GoalKind.Value, null))
-        {
-            return 3;
-        }
+        if (isLocked)
+            return 0;
 
         FloorPiece floor = board.GetFloor(x, y);
-        if (overlay == null && !triggersSpecial
-                            && (!takesDamage || piece.Health <= 1)
-                            && floor != null && !BoardLogic.IsPieceLocked(floor)
-                            && floor.GoalKind.HasValue
-                            && IsGoalActive(floor.GoalKind.Value, null))
-        {
-            return 2;
-        }
+        if (overlay == null && !triggersSpecial && (!takesDamage || piece.Health <= 1)
+            && floor != null && !BoardLogic.IsPieceLocked(floor)
+            && floor.GoalKind.HasValue && IsGoalActive(floor.GoalKind.Value, null))
+            return 5;
 
-        if (piece != null && piece.VisualType == PieceVisualType.Standard
-                          && IsGoalActive(GoalType.CollectColor, piece.Color))
-        {
-            return 1;
-        }
+        if (piece != null && piece.VisualType == PieceVisualType.Standard && IsGoalActive(GoalType.CollectColor, piece.Color))
+            return 4;
 
         return 0;
     }
-    
+
     private bool IsGoalActive(GoalType type, PieceColor? color)
     {
         for (int i = 0; i < _goals.Count; i++)

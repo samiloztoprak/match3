@@ -16,46 +16,45 @@ MonoBehaviour:
     version: 1
     width: 8
     height: 8
-    moves: 24
+    moves: 23
     colors:
     - Red
     - Yellow
     - Blue
     - Green
     stars:
-      two: 9
-      three: 11
+      two: 0
+      three: 0
+      twoScore: 6300
+      threeScore: 7716
     cells:
-    - OOBOOBOO
-    - OOBOOBOO
-    - OOBOOBOO
-    - OBBOOBBO
-    - OOBOOBOO
-    - OOBOOBOO
-    - OOOOOOOO
-    - TTTTTTTT
+    - 'O..OO..O'
+    - '........'
+    - '...OO...'
+    - '........'
+    - '........'
+    - '........'
+    - '#......#'
+    - '##....##'
     overlays:
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
     floors:
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
-    - ........
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
     goals:
     - type: CollectToy
-      color: 
-      count: 42
-    - type: ClearBox
-      color: 
-      count: 14
+      color: ''
+      count: 6

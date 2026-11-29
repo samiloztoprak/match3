@@ -319,9 +319,14 @@ namespace Tests.EditMode
                 }
             }
 
+            int firstLightBallId = board.GetCell(1, 1).Id;
+            int secondLightBallId = board.GetCell(2, 1).Id;
             var command = new SwapCommand(board, 1, 1, 2, 1);
             var result = TurnResolver.Resolve(board, command);
             var clearedIds = CollectClearedIds(result);
+            var hits = result.OfType<ClearPieceData>().SelectMany(step => step.Hits).ToList();
+            Assert.AreEqual(ActivationTiming.ComboMergeMs, hits.Single(hit => hit.PieceId == firstLightBallId).TimeMs);
+            Assert.AreEqual(ActivationTiming.ComboMergeMs, hits.Single(hit => hit.PieceId == secondLightBallId).TimeMs);
 
             foreach (int id in originalIds)
             {

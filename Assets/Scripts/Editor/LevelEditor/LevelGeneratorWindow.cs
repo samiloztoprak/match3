@@ -51,7 +51,7 @@ public class LevelGeneratorWindow : EditorWindow
         GUILayout.Label("Board", EditorStyles.boldLabel);
         _settings.width = EditorGUILayout.IntSlider("Width", _settings.width, LevelValidator.MinSize, LevelValidator.MaxSize);
         _settings.height = EditorGUILayout.IntSlider("Height", _settings.height, LevelValidator.MinSize, LevelValidator.MaxSize);
-        _settings.colorCount = EditorGUILayout.IntSlider("Colors", _settings.colorCount, 2, 4);
+        _settings.colorCount = EditorGUILayout.IntSlider("Colors", _settings.colorCount, 2, LevelGenerator.MaxColorCount);
         _settings.mirror = EditorGUILayout.Toggle("Mirror (symmetric)", _settings.mirror);
 
         GUILayout.Space(6f);

@@ -22,7 +22,7 @@ public static class ActivationTiming
     public const float LightBallStepMs = 60f;
     public const float LightBallPulseMs = 120f;
     public const float LightBallWaveMsPerRing = 200f;
-    public const float LightBallComboChargeMs = 1800f; 
+    public const float LightBallComboChargeMs = 1440f;
     
     public const float ComboMergeMs = 150f;
     

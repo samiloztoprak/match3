@@ -33,7 +33,9 @@ MonoBehaviour:
   PropellerLandingEffectScale: 0.06
   LightBallComboCharge: {fileID: 2626565312509515975, guid: c221b34e06d6d3e4fadd7ecbcf756371, type: 3}
   LightBallComboStartEffect: {fileID: 2219189024081856779, guid: 895c6d094b6b213418cddcfb520298e9, type: 3}
-  LightBallComboStartEffectScale: 0.11
+  LightBallComboStartEffectScale: 0.2
+  WinConfettiEffect: {fileID: 4938095755617958530, guid: 2e79f16be10fbd14f8d5ef191f8db4aa, type: 3}
+  WinConfettiEffectScale: 0.6
   Hammer: {fileID: 4571388776048433953, guid: b8c44ce7ebde53a4aa5851469707ad9a, type: 3}
   HammerImpact: {fileID: 1317046582944282590, guid: b27424b493ee0994dbe8481e2c8a9ec0, type: 3}
   GoalSlot: {fileID: 6369549598773532538, guid: a9a4521856d51034cab8d8f5612ad3c0, type: 3}

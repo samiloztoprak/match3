@@ -5,7 +5,11 @@ public sealed class RocketPropellerCombo : IComboActivation
     public ComboEffect GetEffect(Board board, PieceKind kindA, PieceKind kindB, int x, int y, RocketDirection? rocketDirection, IRandom random, ITargetPriority targetPriority)
     {
         var takeoff = CellPatterns.PropellerTakeoff(board, x, y);
-        var (rx, ry) = CellPatterns.PickTarget(board, random, targetPriority, CellPatterns.ToCellSet(takeoff));
+        var target = CellPatterns.PickTarget(board, random, targetPriority, CellPatterns.ToCellSet(takeoff));
+        if (!target.HasValue)
+            return new ComboEffect { TimedCells = takeoff };
+
+        var (rx, ry) = target.Value;
         RocketDirection dir = rocketDirection ?? RocketDirection.Horizontal;
 
         float rocketLaunchMs = ActivationTiming.PropellerFlightMs + ActivationTiming.RocketChargeMs;

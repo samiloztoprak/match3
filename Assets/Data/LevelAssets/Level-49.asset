@@ -15,44 +15,59 @@ MonoBehaviour:
   Data:
     version: 1
     width: 9
-    height: 7
-    moves: 11
+    height: 10
+    moves: 23
     colors:
-    - 'Red'
-    - 'Yellow'
-    - 'Blue'
-    - 'Green'
+    - Red
+    - Yellow
+    - Blue
+    - Green
+    - Purple
     stars:
-      two: 2
-      three: 4
+      two: 0
+      three: 0
+      twoScore: 7324
+      threeScore: 8764
     cells:
+    - '..O...O..'
+    - '.........'
+    - '.........'
+    - '2.2...2.2'
     - '.........'
     - '.........'
     - '.........'
     - '.........'
     - '.........'
-    - '...V.V...'
     - '.........'
     overlays:
-    - '.L.....L.'
     - '.........'
-    - '....L....'
-    - 'L.......L'
-    - 'L.......L'
-    - '..L...L..'
-    - 'L.......L'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
     floors:
-    - '.g.ggg.g.'
-    - '...g.g...'
-    - '...g.g...'
     - '.........'
-    - '.g..g..g.'
-    - '..g...g..'
-    - '.g..g....'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - 'ggggggggg'
+    - 'ggggggggg'
+    - 'gg.....gg'
+    - 'ggggggggg'
+    - 'ggggggggg'
     goals:
+    - type: ClearBox
+      color: ''
+      count: 4
     - type: ClearGrass
       color: ''
-      count: 16
-    - type: ClearLock
+      count: 40
+    - type: CollectToy
       color: ''
-      count: 11
+      count: 2

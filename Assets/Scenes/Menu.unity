@@ -228,7 +228,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -0, y: -0}
-  m_SizeDelta: {x: 284.386, y: 284.386}
+  m_SizeDelta: {x: 344, y: 344}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &37834104
 GameObject:
@@ -266,7 +266,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0.000016954, y: 666}
+  m_AnchoredPosition: {x: 0.000016954, y: 967}
   m_SizeDelta: {x: 1092.9548, y: 388.8109}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &37834106
@@ -462,7 +462,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -0, y: -0}
-  m_SizeDelta: {x: 284.386, y: 284.386}
+  m_SizeDelta: {x: 344, y: 344}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &89331745
 MonoBehaviour:
@@ -539,6 +539,7 @@ MonoBehaviour:
   _selectedVisual: {fileID: 1554866915}
   _lockVisual: {fileID: 0}
   _bar: {fileID: 1286382646}
+  _selectedScale: 1.12
 --- !u!114 &96223750
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -640,7 +641,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 421.686, y: 495.881}
+  m_SizeDelta: {x: 466, y: 549}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &240115439 stripped
 GameObject:
@@ -2234,6 +2235,7 @@ MonoBehaviour:
   _selectedVisual: {fileID: 2271703}
   _lockVisual: {fileID: 414331212}
   _bar: {fileID: 1286382646}
+  _selectedScale: 1.12
 --- !u!114 &925858124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2336,7 +2338,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 364.839, y: 429.032}
+  m_SizeDelta: {x: 466, y: 549}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &991196046
 GameObject:
@@ -2377,7 +2379,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 364.839, y: 429.032}
+  m_SizeDelta: {x: 466, y: 549}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &991196048
 MonoBehaviour:
@@ -2396,6 +2398,7 @@ MonoBehaviour:
   _selectedVisual: {fileID: 89331743}
   _lockVisual: {fileID: 0}
   _bar: {fileID: 1286382646}
+  _selectedScale: 1.12
 --- !u!114 &991196049
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2612,7 +2615,6 @@ MonoBehaviour:
   _tabBar: {fileID: 1286382646}
   _spinButton: {fileID: 1510236380}
   _spinsText: {fileID: 2067186453}
-  _packReveal: {fileID: 2109875403}
 --- !u!1 &1010021326
 GameObject:
   m_ObjectHideFlags: 0
@@ -3451,7 +3453,7 @@ MonoBehaviour:
   m_Padding:
     m_Left: 100
     m_Right: 100
-    m_Top: -200
+    m_Top: -340
     m_Bottom: 0
   m_ChildAlignment: 4
   m_Spacing: 0
@@ -3785,7 +3787,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -1.0335, y: 1.0335}
-  m_SizeDelta: {x: 282.319, y: 282.319}
+  m_SizeDelta: {x: 330, y: 330}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1348776395
 MonoBehaviour:
@@ -3898,7 +3900,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.0000019073, y: 15.248}
-  m_SizeDelta: {x: 253.89, y: 253.89}
+  m_SizeDelta: {x: 320, y: 320}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1498792666
 MonoBehaviour:
@@ -4139,7 +4141,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -0, y: -0}
-  m_SizeDelta: {x: 284.386, y: 284.386}
+  m_SizeDelta: {x: 344, y: 344}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1572706179
 GameObject:
@@ -5141,17 +5143,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: d55ea741945d49a38e37926ecada6a19, type: 3}
   m_PrefabInstance: {fileID: 2109875401}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2109875403 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 105, guid: d55ea741945d49a38e37926ecada6a19, type: 3}
-  m_PrefabInstance: {fileID: 2109875401}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fa59ea5203a94efb861004fe514d179d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CardPackReveal
 --- !u!1 &2115304321
 GameObject:
   m_ObjectHideFlags: 0
@@ -5187,7 +5178,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.0000019073, y: 7}
-  m_SizeDelta: {x: 253.89, y: 253.89}
+  m_SizeDelta: {x: 320, y: 320}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2115304323
 MonoBehaviour:
@@ -5400,7 +5391,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -0.000046120025, y: -608.6499}
+  m_AnchoredPosition: {x: -0.000046120025, y: -945}
   m_SizeDelta: {x: 2191.208, y: 1217.3}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2145037923

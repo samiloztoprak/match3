@@ -5,12 +5,15 @@ public static class LevelElements
     private static readonly List<ILevelElement> _all = new List<ILevelElement>
     {
         new HoleElement(),
-        new BoxElement(),
+        new BoxElement('B', BoxPiece.MaxHealth),
+        new BoxElement('2', 2),
+        new BoxElement('1', 1),
         new ToyElement(),
         new ColorElement(PieceColor.Red, 'r'),
         new ColorElement(PieceColor.Yellow, 'y'),
         new ColorElement(PieceColor.Blue, 'b'),
         new ColorElement(PieceColor.Green, 'g'),
+        new ColorElement(PieceColor.Purple, 'p'),
         new SpecialElement('R', "Rocket (H)", id => new RocketPiece(id, RocketDirection.Horizontal)),
         new SpecialElement('V', "Rocket (V)", id => new RocketPiece(id, RocketDirection.Vertical)),
         new SpecialElement('T', "TNT", id => new SpecialPiece(id, PieceKind.Tnt)),

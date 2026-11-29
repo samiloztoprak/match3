@@ -15,7 +15,7 @@ public class LevelGeneratorSettings
 {
     public int width = 8;
     public int height = 8;
-    public int colorCount = 4;
+    public int colorCount = LevelGenerator.MaxColorCount;
     public int moves = 30;
     public bool mirror = true;
     public int colorGoalCount;
@@ -24,9 +24,11 @@ public class LevelGeneratorSettings
 
 public static class LevelGenerator
 {
-    private static readonly string[] ColorOrder = { "Red", "Yellow", "Blue", "Green" };
+    private static readonly string[] ColorOrder = { "Red", "Yellow", "Blue", "Green", "Purple" };
     private static readonly LevelLayer[] LayerOrder = { LevelLayer.Cell, LevelLayer.Floor, LevelLayer.Overlay };
     private const int TriesPerPiece = 40;
+
+    public static int MaxColorCount => ColorOrder.Length;
 
     public static LevelData Generate(LevelGeneratorSettings settings, int seed)
     {

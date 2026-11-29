@@ -117,7 +117,7 @@ namespace Tests.EditMode
         }
         
         [Test]
-        public void Toy_AboveHoleInTheMiddleOfAColumn_IsCollected()
+        public void Toy_AboveHoleInTheMiddleOfAColumn_FallsThroughTheHole()
         {
             Board board = Build(new[]
             {
@@ -127,10 +127,29 @@ namespace Tests.EditMode
                 "YBGR",
             }, out ToyPiece Toy);
 
-            Assert.IsTrue(BoardLogic.IsExit(board, 1, 1), "The cell above a hole is an exit");
+            Assert.IsFalse(BoardLogic.IsExit(board, 1, 1), "A hole in the middle of a column is not an exit");
             Assert.IsFalse(BoardLogic.IsExit(board, 1, 2), "A hole is never an exit");
+            Assert.IsTrue(BoardLogic.IsExit(board, 1, 3), "The bottom row below the hole is the exit");
 
             var result = TurnResolver.Resolve(board, new SwapCommand(board, 2, 0, 2, 1));
+
+            Assert.IsFalse(WasCollected(result, Toy.Id), "The toy must not be collected above the hole");
+            Assert.AreEqual(0, ToyGoal(result));
+        }
+
+        [Test]
+        public void Toy_FallsThroughHole_AndIsCollectedAtTheBottom()
+        {
+            Board board = Build(new[]
+            {
+                "GOBY",
+                "RHRG",
+                "BGBB",
+            }, out ToyPiece Toy);
+
+            // The swap makes BBB on the bottom row; the toy drops through the hole into the
+            // cleared bottom cell and is collected there.
+            var result = TurnResolver.Resolve(board, new SwapCommand(board, 0, 2, 1, 2));
 
             Assert.IsTrue(WasCollected(result, Toy.Id));
             Assert.AreEqual(1, ToyGoal(result));

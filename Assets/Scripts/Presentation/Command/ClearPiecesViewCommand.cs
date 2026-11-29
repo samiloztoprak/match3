@@ -37,6 +37,9 @@ public class ClearPiecesViewCommand : IViewCommand
 
         foreach (HitData hit in _hits)
         {
+            if (hit.UnlockedPieceId is int unlockedPieceId)
+                _player.GetView(unlockedPieceId)?.PlayVisualPulse(0.22f);
+
             PieceView view = _player.GetView(hit.PieceId);
             if (view == null)
             {
@@ -46,7 +49,7 @@ public class ClearPiecesViewCommand : IViewCommand
 
             Vector3 position = view.transform.position;
             if (_scoreEachHit)
-                _player.ShowClearScore(position, 10, 0.7f);
+                _player.ShowClearScore(position, ClearPieceData.PointsPerHit, 0.7f);
             Piece piece = view.Piece;
             CageVisualConfig cage = _player.VisualConfig.Cage;
             if (piece is CagePiece && cage != null && cage.HasFrames)

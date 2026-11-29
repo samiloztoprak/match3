@@ -37,7 +37,7 @@ public class MenuTabBar : MonoBehaviour
             p.Root.anchoredPosition = Vector2.zero;
             p.Root.gameObject.SetActive(p.Page == Current);
         }
-        RefreshButtons();
+        RefreshButtons(animate: false);
     }
     
     public void OnDisable()
@@ -86,12 +86,12 @@ public class MenuTabBar : MonoBehaviour
         PageChanged?.Invoke(page);
     }
 
-    private void RefreshButtons()
+    private void RefreshButtons(bool animate = true)
     {
         foreach (MenuTabButton button in _buttons)
         {
             if (button.Page == MenuPage.Collection) button.SetLocked(IsPageLocked(button.Page));
-            button.SetSelected(button.Page == Current);
+            button.SetSelected(button.Page == Current, animate);
         }
     }
 

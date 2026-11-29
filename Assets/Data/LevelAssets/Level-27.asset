@@ -14,48 +14,56 @@ MonoBehaviour:
   m_EditorClassIdentifier: LevelAssembly::LevelAsset
   Data:
     version: 1
-    width: 8
-    height: 8
-    moves: 30
+    width: 9
+    height: 9
+    moves: 18
     colors:
-    - 'Red'
-    - 'Yellow'
-    - 'Blue'
-    - 'Green'
+    - Red
+    - Yellow
+    - Blue
+    - Green
     stars:
-      two: 5
-      three: 10
+      two: 0
+      three: 0
+      twoScore: 9216
+      threeScore: 11288
     cells:
-    - '...BB...'
-    - '...BB...'
-    - '........'
-    - '........'
-    - 'BB.BB.BB'
-    - '..B..B..'
-    - 'B......B'
-    - 'BB.BB.BB'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
     overlays:
-    - 'LL....LL'
-    - 'L......L'
-    - 'LL.LL.LL'
-    - 'L......L'
-    - '........'
-    - '...LL...'
-    - '.LL..LL.'
-    - '........'
+    - '.........'
+    - '...L.L...'
+    - '..L.L.L..'
+    - '.L.....L.'
+    - '..L.L.L..'
+    - '.L.....L.'
+    - '..L.L.L..'
+    - '...L.L...'
+    - '.........'
     floors:
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
+    - 'ggg...ggg'
+    - 'ggg...ggg'
+    - 'ggg...ggg'
+    - '.........'
+    - '.........'
+    - '.........'
+    - 'ggg...ggg'
+    - 'ggg...ggg'
+    - 'ggg...ggg'
     goals:
+    - type: CollectColor
+      color: 'Red'
+      count: 20
+    - type: ClearGrass
+      color: ''
+      count: 36
     - type: ClearLock
       color: ''
-      count: 20
-    - type: ClearBox
-      color: ''
-      count: 20
+      count: 17

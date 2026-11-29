@@ -33,6 +33,11 @@ MonoBehaviour:
     Icon: {fileID: 1611465420, guid: dff7d1e489685004392070b062677cd8, type: 3}
     FlyStyle: 0
     SparkColor: {r: 0, g: 0, b: 0, a: 1}
+  - Type: 0
+    Color: 5
+    Icon: {fileID: 1407260992, guid: dff7d1e489685004392070b062677cd8, type: 3}
+    FlyStyle: 0
+    SparkColor: {r: 1, g: 1, b: 1, a: 1}
   - Type: 2
     Color: 0
     Icon: {fileID: -3587701905071538496, guid: 10ede9a7996d28d4dbb99e1e30f60d81, type: 3}

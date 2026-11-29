@@ -14,48 +14,53 @@ MonoBehaviour:
   m_EditorClassIdentifier: LevelAssembly::LevelAsset
   Data:
     version: 1
-    width: 8
-    height: 8
-    moves: 41
+    width: 9
+    height: 9
+    moves: 20
     colors:
-    - 'Red'
-    - 'Yellow'
-    - 'Blue'
-    - 'Green'
+    - Red
+    - Yellow
+    - Blue
+    - Green
     stars:
-      two: 20
-      three: 27
+      two: 0
+      three: 0
+      twoScore: 4488
+      threeScore: 5300
     cells:
-    - '.OO..OO.'
-    - '........'
-    - 'OO.OO.OO'
-    - 'OOOOOOOO'
-    - '.O....O.'
-    - '........'
-    - '........'
-    - '........'
+    - '.........'
+    - '.........'
+    - '##.....##'
+    - '###...###'
+    - '####.####'
+    - '###...###'
+    - '##.....##'
+    - '.........'
+    - '.........'
     overlays:
-    - 'L..LL..L'
-    - '.L....L.'
-    - '...LL...'
-    - '..L..L..'
-    - 'L......L'
-    - 'L.LLLL.L'
-    - '...LL...'
-    - '........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
     floors:
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
-    - '........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
     goals:
-    - type: CollectToy
-      color: ''
-      count: 20
-    - type: ClearLock
-      color: ''
-      count: 20
+    - type: CollectColor
+      color: 'Yellow'
+      count: 26
+    - type: CollectColor
+      color: 'Green'
+      count: 26

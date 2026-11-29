@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 public class LevelEditorWindow : EditorWindow
 {
-    private const float PanelWidth = 230f;
+    private const float PanelWidth = 320f;
     private const float BoardPadding = 12f;
     private const int MaxErrorLines = 6;
 
@@ -344,19 +344,25 @@ public class LevelEditorWindow : EditorWindow
         DrawColors();
 
         EditorGUILayout.BeginHorizontal();
-        GUILayout.Label(new GUIContent("Stars", "Moves left needed for 2 and 3 stars. Both 0 = default ratios."), GUILayout.Width(50f));
+        GUILayout.Label(new GUIContent("Star score", $"Board score + {LevelStars.PointsPerRemainingMove} points per remaining move. Both 0 = automatic thresholds."), GUILayout.Width(75f));
         GUILayout.Label("2★", GUILayout.Width(22f));
-        int two = EditorGUILayout.IntField(Level.stars.two, GUILayout.Width(30f));
+        int two = EditorGUILayout.IntField(Level.stars.twoScore, GUILayout.Width(64f));
         GUILayout.Label("3★", GUILayout.Width(22f));
-        int three = EditorGUILayout.IntField(Level.stars.three, GUILayout.Width(30f));
+        int three = EditorGUILayout.IntField(Level.stars.threeScore, GUILayout.Width(64f));
         EditorGUILayout.EndHorizontal();
-        if (two != Level.stars.two || three != Level.stars.three)
+        if (two != Level.stars.twoScore || three != Level.stars.threeScore)
         {
             Change("Change Stars", () =>
             {
-                Level.stars.two = Mathf.Max(0, two);
-                Level.stars.three = Mathf.Max(0, three);
+                Level.stars.twoScore = Mathf.Max(0, two);
+                Level.stars.threeScore = Mathf.Max(0, three);
             });
+        }
+
+        if (Level.stars.twoScore == 0 && Level.stars.threeScore == 0)
+        {
+            var (autoTwo, autoThree) = LevelStars.ScoreThresholds(Level);
+            EditorGUILayout.LabelField($"Auto scores   2★ {autoTwo}   3★ {autoThree}", EditorStyles.miniLabel);
         }
     }
 
@@ -689,13 +695,13 @@ public class LevelEditorWindow : EditorWindow
         LevelBot.Report report = LevelBot.Analyze(_botResults, Level.moves);
         bool stale = BotKey(Level) != _botLevelKey;
 
-        string stars = report.SuggestedThreeStars > 0
-            ? $"2★ {report.SuggestedTwoStars} moves left, 3★ {report.SuggestedThreeStars} moves left"
-            : "too hard for star thresholds, add moves first";
+        string stars = report.SuggestedThreeStarScore > 0
+            ? $"2★ {report.SuggestedTwoStarScore} points, 3★ {report.SuggestedThreeStarScore} points"
+            : "no wins within the current move limit";
 
         string text =
             $"Difficulty: {report.Difficulty}   (win rate {report.WinRate:P0} with {report.MoveLimit} moves)\n" +
-            $"Suggested stars: {stars}\n" +
+            $"Suggested stars: {stars}   (median winning score {Show(report.MedianFinalScore)})\n" +
             $"Moves to finish: median {Show(report.MedianMoves)}, {LevelBot.TargetWinRate:P0} of runs within {Show(report.SuggestedMoves)}\n" +
             $"Hardest goal: {report.HardestGoal ?? "-"} (last to finish in {report.HardestGoalShare:P0} of runs)" +
             (report.Unfinished > 0 ? $"\nNever finished: {report.Unfinished} runs" : "") +
@@ -711,21 +717,21 @@ public class LevelEditorWindow : EditorWindow
         EditorGUILayout.HelpBox(text, stale ? MessageType.Warning : MessageType.None);
 
         EditorGUILayout.BeginHorizontal();
-        using (new EditorGUI.DisabledScope(report.SuggestedMoves < 1 || report.SuggestedMoves == Level.moves))
+        using (new EditorGUI.DisabledScope(stale || report.SuggestedMoves < 1 || report.SuggestedMoves == Level.moves))
         {
             if (GUILayout.Button($"Use {Show(report.SuggestedMoves)} moves"))
             {
                 Change("Apply Bot Moves", () => Level.moves = report.SuggestedMoves);
             }
         }
-        using (new EditorGUI.DisabledScope(report.SuggestedThreeStars < 1))
+        using (new EditorGUI.DisabledScope(stale || report.SuggestedThreeStarScore < 1))
         {
             if (GUILayout.Button("Use suggested stars"))
             {
                 Change("Apply Bot Stars", () =>
                 {
-                    Level.stars.two = report.SuggestedTwoStars;
-                    Level.stars.three = report.SuggestedThreeStars;
+                    Level.stars.twoScore = report.SuggestedTwoStarScore;
+                    Level.stars.threeScore = report.SuggestedThreeStarScore;
                 });
             }
         }
@@ -839,8 +845,8 @@ public class LevelEditorWindow : EditorWindow
         Change("Bot Tuning", () =>
         {
             Level.moves = moves;
-            Level.stars.two = report.SuggestedTwoStars;
-            Level.stars.three = report.SuggestedThreeStars;
+            Level.stars.twoScore = report.SuggestedTwoStarScore;
+            Level.stars.threeScore = report.SuggestedThreeStarScore;
         });
         AssetDatabase.SaveAssets();
     }

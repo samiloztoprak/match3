@@ -15,56 +15,59 @@ MonoBehaviour:
   Data:
     version: 1
     width: 9
-    height: 9
-    moves: 25
+    height: 10
+    moves: 23
     colors:
     - Red
     - Yellow
     - Blue
     - Green
+    - Purple
     stars:
-      two: 1
-      three: 8
+      two: 0
+      three: 0
+      twoScore: 7444
+      threeScore: 9360
     cells:
-    - '##.....##'
-    - '#.B...B.#'
-    - ...rrr...
-    - ..OOrOO..
-    - ..OOrOO..
-    - ....O....
-    - .........
-    - '#.......#'
-    - '##.#.#.##'
+    - '.........'
+    - '.........'
+    - 'B.B...B.B'
+    - 'B.B...B.B'
+    - '.........'
+    - '.........'
+    - '...BBB...'
+    - '.........'
+    - '.........'
+    - '.........'
     overlays:
-    - .........
-    - .........
-    - .........
-    - ..C..C...
-    - .........
-    - .........
-    - ..L...L..
-    - .........
-    - .........
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '..L...L..'
+    - '.L.....L.'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
     floors:
-    - .........
-    - ....g....
-    - .ggggggg.
-    - gg..g..gg
-    - gg..g..gg
-    - .ggggggg.
-    - .g.ggg.g.
-    - .........
-    - .........
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - 'ggg...ggg'
+    - 'ggggggggg'
+    - 'ggggggggg'
+    - 'ggggggggg'
     goals:
-    - type: ClearGrass
-      color: 
-      count: 30
     - type: ClearBox
-      color: 
-      count: 2
+      color: ''
+      count: 11
+    - type: ClearGrass
+      color: ''
+      count: 33
     - type: ClearLock
-      color: 
-      count: 2
-    - type: CollectToy
-      color: 
-      count: 9
+      color: ''
+      count: 4

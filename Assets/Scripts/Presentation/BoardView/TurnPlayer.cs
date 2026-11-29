@@ -28,8 +28,6 @@ public class TurnPlayer : MonoBehaviour
     private Camera _boardCamera;
     private int _nextScoreLabel;
 
-    public int Score { get; private set; }
-
     public PropellerAnimationConfig PropellerConfig => _assets.PropellerAnimation;
     public ExplosionActivationView TntExplosionPrefab => _assets.TntExplosion;
     public LightBallActivationView LightBallActivationPrefab => _assets.LightBallActivation;
@@ -63,7 +61,6 @@ public class TurnPlayer : MonoBehaviour
     public void Init(Board board)
     {
         _board = board;
-        Score = 0;
         _boardCamera = Camera.main;
         if (_scoreCanvas != null && _scoreLabelPrefab != null)
         {
@@ -105,7 +102,6 @@ public class TurnPlayer : MonoBehaviour
     
     public void ShowClearScore(Vector3 position, int points, float scale, bool gold = false)
     {
-        Score += points;
         if (_boardCamera == null || _scoreLabels == null)
             return;
 
@@ -291,6 +287,12 @@ public class TurnPlayer : MonoBehaviour
         PlayEffect(_assets.TntImpactEffect, position, _assets.TntImpactEffectScale, releaseAfter: 0.3f);
     }
 
+    public void SpawnWinConfetti()
+    {
+        Vector3 topCenter = CellToWorld((BoardWidth - 1) * 0.5f, -0.5f);
+        PlayEffect(_assets.WinConfettiEffect, topCenter, _assets.WinConfettiEffectScale, releaseAfter: 5.1f);
+    }
+
     private void PlayEffect(ParticleSystem prefab, Vector3 position, float scale = 1f, float? releaseAfter = null)
     {
         if (prefab == null || _effects == null)
@@ -366,9 +368,9 @@ public class TurnPlayer : MonoBehaviour
         yield return PlayCommands(ViewCommandFactory.Build(steps, this, awardScore));
     }
     
-    public IEnumerator PlayShuffleTurn(List<TurnStepData> steps)
+    public IEnumerator PlayShuffleTurn(List<TurnStepData> steps, bool awardScore = true)
     {
-        yield return PlayCommands(ViewCommandFactory.Build(steps, this));
+        yield return PlayCommands(ViewCommandFactory.Build(steps, this, awardScore));
     }
     
     private IEnumerator PlayCommands(List<(float startTime, IViewCommand command)> commands)

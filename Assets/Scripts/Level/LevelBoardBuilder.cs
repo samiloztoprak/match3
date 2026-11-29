@@ -4,10 +4,28 @@ using LogicLibrary;
 
 public static class LevelBoardBuilder
 {
+    private const int MaxOpeningRolls = 8;
+
     public static Board Build(LevelData level, IRandom random)
     {
+        List<PieceColor> colors = LevelValidator.ParseColors(level.colors);
+        Board board = BuildOnce(level, random, colors);
+        for (int roll = 1; roll < MaxOpeningRolls; roll++)
+        {
+            if (MatchLogic.FindMatches(board).Count > 0 || MoveLogic.HasAvailableMove(board)
+                || level.Count(LevelLayer.Cell, LevelData.Empty) == 0)
+                break;
+
+            board = BuildOnce(level, random, colors);
+        }
+
+        return board;
+    }
+
+    private static Board BuildOnce(LevelData level, IRandom random, List<PieceColor> colors)
+    {
         var board = new Board(level.width, level.height);
-        board.SetColors(LevelValidator.ParseColors(level.colors));
+        board.SetColors(colors);
 
         PlaceLayer(board, level, LevelLayer.Cell);
         OrganizationLogic.FillAllEmptyCells(board, random);

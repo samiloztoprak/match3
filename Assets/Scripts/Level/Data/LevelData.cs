@@ -10,7 +10,7 @@ public class LevelData
     public int width = 7;
     public int height = 7;
     public int moves = 20;
-    public string[] colors = { "Red", "Yellow", "Blue", "Green" };
+    public string[] colors = { "Red", "Yellow", "Blue", "Green", "Purple" };
     public LevelStars stars = new LevelStars();
     public string[] cells;
     public string[] overlays;
@@ -69,8 +69,43 @@ public class LevelData
 [Serializable]
 public class LevelStars
 {
+    public const int PointsPerRemainingMove = 100;
+    private const int DefaultPointsPerPlayedMove = 60;
+
+    // Keep the old move-based fields readable for existing level assets and JSON.
     public int two;
     public int three;
+    public int twoScore;
+    public int threeScore;
+
+    public static int MoveBonus(int movesRemaining) => Math.Max(0, movesRemaining) * PointsPerRemainingMove;
+
+    public static (int two, int three) ScoreThresholds(LevelData level)
+    {
+        LevelStars stars = level.stars;
+        if (stars != null && stars.twoScore > 0 && stars.threeScore >= stars.twoScore)
+            return (stars.twoScore, stars.threeScore);
+
+        int moves = Math.Max(1, level.moves);
+        bool hasLegacyThresholds = stars != null && stars.three > 0;
+        int twoMoves = hasLegacyThresholds ? stars.two : (int)Math.Ceiling(moves * 0.05);
+        int threeMoves = hasLegacyThresholds ? stars.three : (int)Math.Ceiling(moves * 0.15);
+        twoMoves = Math.Max(0, Math.Min(moves, twoMoves));
+        threeMoves = Math.Max(twoMoves, Math.Min(moves, threeMoves));
+
+        int EstimateScore(int remaining) => (moves - remaining) * DefaultPointsPerPlayedMove + MoveBonus(remaining);
+        return (EstimateScore(twoMoves), EstimateScore(threeMoves));
+    }
+
+    public static int Rate(LevelData level, int boardScore, int movesRemaining, bool usedExtraMoves)
+    {
+        if (usedExtraMoves)
+            return 1;
+
+        var (two, three) = ScoreThresholds(level);
+        int finalScore = boardScore + MoveBonus(movesRemaining);
+        return finalScore >= three ? 3 : finalScore >= two ? 2 : 1;
+    }
 }
 
 [Serializable]

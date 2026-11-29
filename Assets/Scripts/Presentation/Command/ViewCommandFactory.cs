@@ -27,11 +27,18 @@ public static class ViewCommandFactory
             if (t > lastHit) lastHit = t;
         }
 
-        void AddClearHits(List<HitData> hits, bool scoreEachHit = false, List<(float x, float y, int points, int cascade)> matchScores = null)
+        void AddClearHits(List<HitData> hits, bool scoreEachHit = false,
+            List<(float x, float y, int points, int cascade)> matchScores = null, float matchTimeMs = 0f)
         {
-            if (hits == null || hits.Count == 0) return;
+            if (hits == null) return;
+            if (hits.Count == 0)
+            {
+                if (matchScores != null)
+                    result.Add((At(matchTimeMs), new ClearPiecesViewCommand(hits, player, 0f, false, matchScores)));
+                return;
+            }
+
             var buckets = new SortedDictionary<float, List<HitData>>();
-            float matchTime = hits[0].TimeMs;
             foreach (HitData hit in hits)
             {
                 if (!buckets.TryGetValue(hit.TimeMs, out var list))
@@ -45,7 +52,7 @@ public static class ViewCommandFactory
             foreach (var pair in buckets)
             {
                 float t = At(pair.Key);
-                var scores = pair.Key == matchTime ? matchScores : null;
+                var scores = pair.Key == matchTimeMs ? matchScores : null;
                 result.Add((t, new ClearPiecesViewCommand(pair.Value, player, popDuration, scoreEachHit, scores)));
                 MarkHit(t);
             }
@@ -97,7 +104,7 @@ public static class ViewCommandFactory
             {
                 case ClearPieceData clear:
                 {
-                    AddClearHits(clear.Hits, awardScore && clear.ScoreEachHit, awardScore ? clear.MatchScores : null);
+                    AddClearHits(clear.Hits, awardScore && clear.ScoreEachHit, awardScore ? clear.MatchScores : null, clear.MatchTimeMs);
                     break;
                 }
                 

@@ -10,9 +10,10 @@ public sealed class HoleElement : ILevelElement
 
     public bool CanPlace(LevelData level, int x, int y, out string reason)
     {
-        if (y > 0 && LevelElements.Get(LevelLayer.Cell, level.At(LevelLayer.Cell, x, y - 1))?.AutoGoal == GoalType.CollectToy)
+        if (y > 0 && LevelElements.Get(LevelLayer.Cell, level.At(LevelLayer.Cell, x, y - 1))?.AutoGoal == GoalType.CollectToy
+            && ToyElement.OnlyHolesBelow(level, x, y - 1))
         {
-            reason = "A hole can't be right under a toy: the toy would be collected for free.";
+            reason = "A hole can't be right under a toy when only holes are left below it: the toy would be collected for free.";
             return false;
         }
         reason = null;
@@ -32,9 +33,18 @@ public sealed class HoleElement : ILevelElement
 
 public sealed class BoxElement : ILevelElement
 {
-    public char Code => 'B';
+    private readonly int _startingHealth;
+
+    public BoxElement(char code, int startingHealth)
+    {
+        Code = code;
+        _startingHealth = startingHealth;
+        DisplayName = $"Box ({startingHealth} HP)";
+    }
+
+    public char Code { get; }
     public LevelLayer Layer => LevelLayer.Cell;
-    public string DisplayName => "Box";
+    public string DisplayName { get; }
     public GoalType? AutoGoal => GoalType.ClearBox;
 
     public bool CanPlace(LevelData level, int x, int y, out string reason)
@@ -45,7 +55,7 @@ public sealed class BoxElement : ILevelElement
 
     public void Place(Board board, int x, int y)
     {
-        board.SetCell(x, y, new BoxPiece(board.NextId(), PieceColor.Empty));
+        board.SetCell(x, y, new BoxPiece(board.NextId(), PieceColor.Empty, _startingHealth));
     }
 }
 
@@ -58,13 +68,22 @@ public sealed class ToyElement : ILevelElement
 
     public bool CanPlace(LevelData level, int x, int y, out string reason)
     {
-        bool atExit = y == level.height - 1 || level.At(LevelLayer.Cell, x, y + 1) == '#';
-        if (atExit)
+        if (OnlyHolesBelow(level, x, y))
         {
-            reason = "A toy can't start at an exit (bottom row or right above a hole).";
+            reason = "A toy can't start at an exit (bottom row, or only holes below it).";
             return false;
         }
         reason = null; return true;
+    }
+
+    // Mirrors BoardLogic.IsExit: toys fall through holes and leave only where no playable cell is below.
+    public static bool OnlyHolesBelow(LevelData level, int x, int y)
+    {
+        for (int below = y + 1; below < level.height; below++)
+        {
+            if (level.At(LevelLayer.Cell, x, below) != '#') return false;
+        }
+        return true;
     }
     public void Place(Board board, int x, int y)
     {

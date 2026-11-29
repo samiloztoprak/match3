@@ -5,6 +5,9 @@ public class RocketPropellerComboPresenter : IActivationPresenter
 {
     public float Present(SpecialActivationData data, float t, TurnPlayer player, List<(float, IViewCommand)> timeline)
     {
+        if (data.Targets == null || data.Targets.Count == 0)
+            return t;
+
         Vector3 origin = player.CellToWorld(data.X, data.Y);
         float flight = ActivationTiming.PropellerFlightMs / 1000f;
         var (tx, ty, _) = data.Targets[0];

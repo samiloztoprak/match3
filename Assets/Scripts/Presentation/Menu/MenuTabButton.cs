@@ -10,6 +10,10 @@ public class MenuTabButton : MonoBehaviour
     [SerializeField] private GameObject _selectedVisual;
     [SerializeField] private GameObject _lockVisual;
     [SerializeField] private MenuTabBar _bar;
+    [SerializeField, Min(1f)] private float _selectedScale = 1.12f;
+
+    private bool _selected;
+    private Vector3 RestScale => _selected ? new Vector3(_selectedScale, _selectedScale, 1f) : Vector3.one;
     
     public RectTransform Rect => (RectTransform)transform;
     
@@ -34,6 +38,8 @@ public class MenuTabButton : MonoBehaviour
     private void OnDisable()
     {
         _button.onClick.RemoveListener(OnClick);
+        transform.DOKill();
+        transform.localScale = RestScale;
     }
 
     private void OnClick()
@@ -47,9 +53,20 @@ public class MenuTabButton : MonoBehaviour
         _bar.Select(_page);
     }
 
-    public void SetSelected(bool selected)
+    public void SetSelected(bool selected, bool animate = true)
     {
-        if (_selectedVisual != null) _selectedVisual.SetActive(selected);
+        bool changed = _selected != selected;
+        _selected = selected;
+        if (_selectedVisual != null)
+            _selectedVisual.SetActive(selected);
+        if (!changed && animate)
+            return;
+
+        transform.DOKill();
+        if (animate && isActiveAndEnabled)
+            transform.DOScale(RestScale, 0.16f).SetEase(Ease.OutQuad);
+        else
+            transform.localScale = RestScale;
     }
 
     public void SetLocked(bool locked)
@@ -68,7 +85,8 @@ public class MenuTabButton : MonoBehaviour
     
     public void Punch()
     {
-        transform.DOKill(true);
-        transform.DOPunchScale(Vector3.one * 0.15f, 0.25f, 8, 0.5f);
+        transform.DOKill();
+        transform.localScale = RestScale;
+        transform.DOPunchScale(new Vector3(0.15f, 0.15f, 0f), 0.25f, 8, 0.5f);
     }
 }

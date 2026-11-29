@@ -11,9 +11,13 @@ public sealed class PropellerPropellerCombo : IComboActivation
         for (int i = 0; i < ActivationArea.PropellerComboTargets; i++)
         {
             var target = CellPatterns.PickTarget(board, random, targetPriority, picked);
-            picked.Add(target);
-            order.Add(target);
-            strikes.Add(new List<(int x, int y, float timeMs)> { (target.x, target.y, ActivationTiming.PropellerFlightMs + i * ActivationTiming.PropellerComboFlightStepMs) });
+            if (!target.HasValue)
+                break;
+
+            var (tx, ty) = target.Value;
+            picked.Add((tx, ty));
+            order.Add((tx, ty));
+            strikes.Add(new List<(int x, int y, float timeMs)> { (tx, ty, ActivationTiming.PropellerFlightMs + i * ActivationTiming.PropellerComboFlightStepMs) });
         }
 
         return new ComboEffect  

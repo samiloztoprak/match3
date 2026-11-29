@@ -188,7 +188,7 @@ The rules look at a piece's flags, not its type. The code doesn't ask "is this a
 | --- | --- | --- | --- |
 | Colored piece | `ColoredPiece` | Movable, CanMatch | 1 |
 | Special piece (rocket, TNT, propeller, light ball) | `SpecialPiece`, `RocketPiece` | Movable | 1 |
-| Box | `BoxPiece` | DamageableByNeighbor | 3 |
+| Box | `BoxPiece` | DamageableByNeighbor | 1–3 |
 | Toy ball | `ToyPiece` | Movable, Collectable | 1 |
 | Hole | `HolePiece` | Void | – |
 | Lock (overlay) | `LockPiece` | DamageableByNeighbor, DamageableBySpecial | 1 |
@@ -296,7 +296,7 @@ It is the center of the Game scene and connects everything:
 - **Input (`Update`):** turns touches into swap, tap or booster (section 3).
 - **Turn flow:** creates the command, gives it to `TurnResolver`, applies the result and asks `TurnPlayer` to play it.
 - **Hint:** if the player doesn't move for a while, it finds a valid move with `MoveLogic` and shows it.
-- **End of level:** checks win or lose, opens the popup, calculates stars (`CalculateStars`) and handles the +5 moves continue.
+- **End of level:** checks win or lose, opens the popup, calculates stars (`LevelStars.Rate`) and handles the +5 moves continue.
 - **Camera (`FitCameraToBoard`):** measures the real edges of the top and bottom panels on screen and fits the board in the space between them. On every screen ratio, the board stays clear of the panels.
 - **Events:** `TurnStarted`, `MovesChanged`, `HintShown`, `LevelEnded`, `LevelResumed`. Parts like the mascot listen to them. `BoardController` doesn't know the mascot.
 
@@ -356,7 +356,7 @@ A level is saved as text rows: one string for each board row, one letter for eac
 {
   "width": 5, "height": 4, "moves": 20,
   "colors": ["Red", "Yellow", "Blue", "Green"],
-  "stars": { "two": 0, "three": 0 },
+  "stars": { "twoScore": 0, "threeScore": 0 },
   "cells":    ["#...#", ".BOB.", ".....", "r...y"],
   "overlays": [".....", ".....", ".L.C.", "....."],
   "floors":   [".....", "g...g", ".....", "....."],
@@ -371,7 +371,7 @@ A level is saved as text rows: one string for each board row, one letter for eac
 | --- | --- | --- |
 | Cell | `.` | A random colored piece |
 | Cell | `#` | Hole (no cell) |
-| Cell | `B` | Box |
+| Cell | `B`, `2`, `1` | Box with 3, 2, or 1 HP |
 | Cell | `O` | Toy ball |
 | Cell | `r` `y` `b` `g` | A fixed red, yellow, blue or green piece |
 | Cell | `R` `V` | Rocket (horizontal, vertical) |
@@ -383,7 +383,7 @@ A level is saved as text rows: one string for each board row, one letter for eac
 On every layer, `.` means "nothing special here". The same letter can mean different things on different layers (`g` is a green piece on the cell layer and grass on the floor layer), because the layer is part of the key.
 
 - `colors`: the colors of this level, written by name. Random pieces and new pieces from the top only use these colors.
-- `stars`: how many moves must be left for 2 and 3 stars. `0` means "use the default" (section 8).
+- `stars`: final score thresholds for 2 and 3 stars. Set both score thresholds to 0 to use automatic estimates (section 8).
 - `goals`: the goal type as text. `color` is only used by `CollectColor`.
 
 Goal types (`GoalType`): `CollectColor` (collect a color), `ClearBox` (break boxes), `ClearLock` (break locks), `ClearGrass` (clear grass), `CollectToy` (collect toys).
@@ -505,15 +505,9 @@ The game has three scenes: **Boot**, **Menu** and **Game**. Boot only starts the
 
 ### Star rating
 
-If the level has its own star values (`stars.three` and `stars.two` above 0), those are used. For example, with `three = 4` you need 4 or more moves left for 3 stars. If not, the default ratios are used:
+After the player completes the goals, the final score is the board score plus 100 points for each remaining move. The win popup shows both amounts and their total. Using the extra-moves continue awards one star.
 
-| Moves left (compared to the move limit) | Stars |
-| --- | --- |
-| 15% or more | 3 |
-| 5% or more | 2 |
-| Less | 1 |
-
-If the player used +5 moves, the level always gets 1 star.
+Level Editor exposes two- and three-star thresholds as `stars.twoScore` and `stars.threeScore`. The bot recommends thresholds from the 50th and 80th percentiles of winning final scores at the selected move limit. Earlier assets and remote JSON still load. Their move thresholds get automatic score estimates using 60 points per played move until explicit scores are authored.
 
 ### Loading screen: `LoadingScreen`
 

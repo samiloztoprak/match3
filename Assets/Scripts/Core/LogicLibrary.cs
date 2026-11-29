@@ -30,6 +30,12 @@ namespace LogicLibrary
             return piece.Flags.HasFlag(PieceFlags.CanMatch);
         }
         
+        public static bool CanMatchAt(Board board, Piece piece, int x, int y)
+        {
+            return piece != null && IsPieceMatchable(piece)
+                && (!IsPieceLocked(piece) || board.GetOverlayPieceAt(x, y) is LockPiece);
+        }
+
         public static bool IsPieceTargetableByPropeller(Piece piece)
         {
             return piece.Flags.HasFlag(PieceFlags.TargetableByPropeller);
@@ -76,6 +82,9 @@ namespace LogicLibrary
             piece.Flags &= ~flags;
         }
         
+        // A cell is an exit when no playable cell is left below it: the bottom row,
+        // or a cell with only holes beneath. Holes in the middle of a column are not exits;
+        // pieces (toys included) fall through them to the cells below.
         public static bool IsExit(Board board, int x, int y)
         {
             Piece piece = board.GetCell(x, y);
@@ -84,13 +93,15 @@ namespace LogicLibrary
                 return false;
             }
 
-            if (!IsValidIndex(x, y + 1, board))
+            for (int below = y + 1; below < board.Height; below++)
             {
-                return true;
+                Piece under = board.GetCell(x, below);
+                if (under == null || !IsVoid(under))
+                {
+                    return false;
+                }
             }
-            
-            piece = board.GetCell(x, y + 1);
-            return y == board.Height - 1 || piece == null  || IsVoid(piece);
+            return true;
         }
     }
 
@@ -150,7 +161,7 @@ namespace LogicLibrary
                 for (int x = 0; x < board.Width; x++)
                 {
                     Piece piece = board.GetCell(x, y);
-                    if (piece == null || !BoardLogic.IsPieceMatchable(piece) || BoardLogic.IsPieceLocked(piece))
+                    if (!BoardLogic.CanMatchAt(board, piece, x, y))
                     {
                         continue;
                     }
@@ -181,7 +192,7 @@ namespace LogicLibrary
                             }
                             
                             Piece neighborPiece = board.GetCell(neighbor.Item1, neighbor.Item2);
-                            if(neighborPiece == null || !BoardLogic.IsPieceMatchable(neighborPiece) || BoardLogic.IsPieceLocked(neighborPiece))
+                            if (!BoardLogic.CanMatchAt(board, neighborPiece, neighbor.Item1, neighbor.Item2))
                             {
                                 continue;
                             }
@@ -730,7 +741,20 @@ namespace LogicLibrary
     {
         public static bool HasAvailableMove(Board board)
         {
-            return FindAvailableMove(board) != null;
+            return FindAvailableSpecial(board) != null || FindAvailableMove(board) != null;
+        }
+
+        public static (int x, int y)? FindAvailableSpecial(Board board)
+        {
+            for (int y = 0; y < board.Height; y++)
+            for (int x = 0; x < board.Width; x++)
+            {
+                Piece piece = board.GetCell(x, y);
+                if (piece != null && piece.VisualType == PieceVisualType.Special && !BoardLogic.IsPieceLocked(piece))
+                    return (x, y);
+            }
+
+            return null;
         }
         
         public static (int x1, int y1, int x2, int y2)? FindAvailableMove(Board board)

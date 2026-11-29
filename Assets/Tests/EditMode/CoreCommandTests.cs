@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Tests.EditMode
 {
@@ -365,7 +366,31 @@ namespace Tests.EditMode
         }
 
         [Test]
-        public void FindNearlyDamageableOverlays_LockAdjacentToMultipleMatchedCells_ReturnsLockOnce()
+        public void Resolve_MatchedChainBreaksWithoutConsumingItsPieceOrUsingItAsAnchor()
+        {
+            var board = new Board(4, 1);
+            for (int x = 0; x < board.Width; x++)
+                board.SetCell(x, 0, new ColoredPiece(board.NextId(), PieceColor.Red));
+
+            var lockedPiece = board.GetCell(2, 0);
+            var chain = new LockPiece(board.NextId(), 2, 0);
+            board.AddOverlayPiece(chain);
+            LogicLibrary.BoardLogic.AddFlag(lockedPiece, PieceFlags.Locked);
+
+            var result = TurnResolver.Resolve(board, null, new SystemRandom(1));
+            var firstWave = result.TakeWhile(step => step is not FallStepData).ToList();
+            var rocket = firstWave.OfType<SpecialCreatedData>().Single();
+
+            var chainHit = firstWave.OfType<ClearOverlayData>().SelectMany(step => step.Hits).Single(hit => hit.PieceId == chain.Id);
+            Assert.AreEqual(lockedPiece.Id, chainHit.UnlockedPieceId);
+            Assert.That(firstWave.OfType<ClearPieceData>().SelectMany(step => step.Hits).Any(hit => hit.PieceId == lockedPiece.Id), Is.False);
+            Assert.AreEqual(PieceKind.Rocket, rocket.Kind);
+            Assert.AreEqual(1, rocket.X);
+            CollectionAssert.DoesNotContain(rocket.MergedIds, lockedPiece.Id);
+        }
+
+        [Test]
+        public void FindNearlyDamageableOverlays_AdjacentChainDoesNotTakeDamage()
         {
             Board board = new Board(3, 3);
 
@@ -409,7 +434,7 @@ namespace Tests.EditMode
                     lockCount++;
             }
 
-            Assert.AreEqual(1, lockCount);
+            Assert.AreEqual(0, lockCount);
         }
     }
 }

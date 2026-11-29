@@ -275,7 +275,7 @@ Game sahnesinin merkezidir ve her şeyi birbirine bağlar:
 - **Girdi (`Update`):** dokunuşları swap, tap ya da booster'a çevirir (bölüm 3).
 - **Tur akışı:** komutu oluşturur, `TurnResolver`'a verir, sonucu uygular, `TurnPlayer`'a oynatır.
 - **İpucu:** oyuncu bir süre hamle yapmazsa `MoveLogic` ile geçerli bir hamle bulup gösterir.
-- **Oyun sonu:** kazanma ya da kaybetmeyi kontrol eder, popup'ı açar, yıldızı hesaplar (`CalculateStars`), +5 hamle devamını yönetir.
+- **Oyun sonu:** kazanma ya da kaybetmeyi kontrol eder, popup'ı açar, yıldızı hesaplar (`LevelStars.Rate`), +5 hamle devamını yönetir.
 - **Kamera (`FitCameraToBoard`):** üst ve alt panelin ekrandaki gerçek kenarlarını ölçer, tahtayı aradaki boşluğa sığdırır. Her ekran oranında tahta panellerin altında kalmaz.
 - **Event'ler:** `TurnStarted`, `MovesChanged`, `HintShown`, `LevelEnded`, `LevelResumed`. Maskot gibi parçalar bunları dinler. `BoardController` maskotu tanımaz.
 
@@ -325,7 +325,7 @@ Her komutun iki üyesi vardır: `Execute()` (animasyonu başlat) ve `Duration` (
 
 ## 7. Level verisi, editör araçları ve HUD
 
-`LevelData` tahta boyutunu, renkleri, hamle bütçesini, yıldız eşiklerini, hedefleri ve üç katmanın karakter satırlarını içerir. `LevelAsset` bu veriyi Unity asset'i olarak saklar. `LevelJson` aynı veriyi yayınlanabilir JSON'a dönüştürür. `LevelElements` her karakteri katmanıyla birlikte tanımlar. Örneğin `#` delik, `B` kutu, `O` oyuncak, `L` kilit, `C` kafes ve floor katmanında `g` çimendir. `LevelValidator` satır boyutlarını, yerleşimi ve hedefleri denetler. `LevelBoardBuilder` geçerli veriden Core tahtasını kurar.
+`LevelData` tahta boyutunu, renkleri, hamle bütçesini, yıldız eşiklerini, hedefleri ve üç katmanın karakter satırlarını içerir. `LevelAsset` bu veriyi Unity asset'i olarak saklar. `LevelJson` aynı veriyi yayınlanabilir JSON'a dönüştürür. `LevelElements` her karakteri katmanıyla birlikte tanımlar. Örneğin `#` delik, `B` 3 canlı kutu, `2` 2 canlı kutu, `1` 1 canlı kutu, `O` oyuncak, `L` kilit, `C` kafes ve floor katmanında `g` çimendir. `LevelValidator` satır boyutlarını, yerleşimi ve hedefleri denetler. `LevelBoardBuilder` geçerli veriden Core tahtasını kurar.
 
 ### Yerel ve uzak level'lar
 
@@ -363,11 +363,9 @@ Oyun üç sahneden oluşur: **Boot**, **Menu** ve **Game**. Boot sadece oyunu ba
 
 ### Yıldız hesabı
 
-| Kalan hamle (baştaki hamleye oranı) | Yıldız |
-| --- | --- |
-| %25 ve üstü | 3 |
-| %10 ve üstü | 2 |
-| Daha az, ya da +5 hamle kullanıldıysa | 1 |
+Oyuncu bölüm hedeflerini tamamladığında final puanı, tahtada kazanılan puana kalan hamle başına 100 puan eklenerek hesaplanır. Kazanma ekranında iki değer ve toplam görünür. Ek hamle hakkı kullanılırsa bir yıldız verilir.
+
+Level Editor'da iki ve üç yıldız için `stars.twoScore` ve `stars.threeScore` alanları kullanılır. Bot, seçilen hamle sınırında kazanan denemelerin final puanlarından yüzde 50 ve 80 dilimlerini önerir. Eski level asset'leri ve uzak JSON dosyaları yüklenmeye devam eder. Açıkça puan eşiği girilene kadar eski hamle eşikleri, oynanan hamle başına 60 puan varsayımıyla puan eşiğine çevrilir.
 
 ### Yükleme ekranı: `LoadingScreen`
 

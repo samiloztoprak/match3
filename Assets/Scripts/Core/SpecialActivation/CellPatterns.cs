@@ -159,87 +159,46 @@ public static class CellPatterns
         return result;
     }
     
-    public static (int x, int y) RandomCell(Board board, IRandom random, HashSet<(int x, int y)> exclude = null)
+    public static (int x, int y)? PickTarget(Board board, IRandom random, ITargetPriority targetPriority, HashSet<(int x, int y)> exclude = null)
     {
-        var candidates = new List<(int x, int y)>();
-        for (int cx = 0; cx < board.Width; cx++)
+        var bestCells = new List<(int x, int y)>();
+        int bestPriority = 0;
+        for (int y = 0; y < board.Height; y++)
+        for (int x = 0; x < board.Width; x++)
         {
-            for (int cy = 0; cy < board.Height; cy++)
+            if (exclude != null && exclude.Contains((x, y)))
+                continue;
+
+            Piece piece = board.GetCell(x, y);
+            if (piece != null && BoardLogic.IsVoid(piece))
+                continue;
+
+            OverlayPiece overlay = board.GetOverlayPieceAt(x, y);
+            bool damageableOverlay = piece != null && overlay != null
+                && overlay.Flags.HasFlag(PieceFlags.TargetableByPropeller);
+            bool targetablePiece = piece != null && !BoardLogic.IsPieceLocked(piece)
+                && BoardLogic.IsPieceTargetableByPropeller(piece);
+            int fallback = 0;
+            if (damageableOverlay || (targetablePiece && piece is BoxPiece))
+                fallback = 3;
+            else if (targetablePiece)
+                fallback = piece.VisualType == PieceVisualType.Special ? 1 : 2;
+
+            int priority = System.Math.Max(fallback, targetPriority?.GetPriority(board, x, y) ?? 0);
+            if (priority <= 0 || priority < bestPriority)
+                continue;
+
+            if (priority > bestPriority)
             {
-                Piece piece = board.GetCell(cx, cy);
-
-                if (piece == null)
-                {
-                    continue;
-                }
-                
-                if(BoardLogic.IsVoid(piece))
-                {
-                    continue;
-                }
-                
-                if(!BoardLogic.IsPieceTargetableByPropeller(piece))
-                {
-                    continue;
-                }
-                
-                if (exclude != null && exclude.Contains((cx, cy)))
-                {
-                    continue;
-                }
-                candidates.Add((cx, cy));
+                bestPriority = priority;
+                bestCells.Clear();
             }
+            bestCells.Add((x, y));
         }
 
-        if (candidates.Count == 0)
-        {
-            return (random.Next(board.Width), random.Next(board.Height));
-        }
-
-        return candidates[random.Next(candidates.Count)];
+        return bestCells.Count == 0 ? null : bestCells[random.Next(bestCells.Count)];
     }
-    
-    public static (int x, int y) PickTarget(Board board, IRandom random, ITargetPriority targetPriority, HashSet<(int x, int y)> exclude = null)
-    {
-        if (targetPriority != null)
-        {
-            List<(int x, int y)> bestCells = new List<(int x, int y)>();
-            int bestPriority = 0;
 
-            for (int cx = 0; cx < board.Width; cx++)
-            {
-                for (int cy = 0; cy < board.Height; cy++)
-                {
-                    if (exclude != null && exclude.Contains((cx, cy)))
-                    {
-                        continue;
-                    }
-                    
-                    int priority = targetPriority.GetPriority(board, cx, cy);
-                    if (priority <= 0)
-                    {
-                        continue;
-                    }
-                    if (priority > bestPriority)
-                    {
-                        bestPriority = priority;
-                        bestCells.Clear();
-                    }
-                    if (priority == bestPriority)
-                    {
-                        bestCells.Add((cx, cy));
-                    }
-                }
-            }
-
-            if (bestCells.Count > 0)
-            {
-                return bestCells[random.Next(bestCells.Count)];
-            }
-        }
-        return RandomCell(board, random, exclude);
-    }
-    
     public static PieceColor GetMostCommonColor(Board board)
     {
         var counts = new Dictionary<PieceColor, int>();

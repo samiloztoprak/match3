@@ -53,23 +53,43 @@ namespace Tests.EditMode
         }
 
         [Test]
-        public void Analyze_UsesPercentilesOfMovesNeeded()
+        public void Analyze_UsesMovePercentilesAndWinningFinalScores()
         {
             var runs = new List<LevelBot.RunResult>();
             for (int moves = 5; moves <= 14; moves++)
             {
-                runs.Add(new LevelBot.RunResult { MovesNeeded = moves, LastGoal = "ClearBox" });
+                runs.Add(new LevelBot.RunResult { MovesNeeded = moves, BoardScore = moves > 12 ? 9999 : 1000, LastGoal = "ClearBox" });
             }
 
             LevelBot.Report report = LevelBot.Analyze(runs, 12);
 
             Assert.AreEqual(0.8f, report.WinRate, 0.001f);
             Assert.AreEqual(12, report.SuggestedMoves); 
-            Assert.AreEqual(6, report.SuggestedThreeStars);
-            Assert.AreEqual(3, report.SuggestedTwoStars);
+            Assert.AreEqual(1600, report.SuggestedThreeStarScore);
+            Assert.AreEqual(1300, report.SuggestedTwoStarScore);
+            Assert.AreEqual(1300, report.MedianFinalScore);
             Assert.AreEqual("ClearBox", report.HardestGoal);
         }
         
+        [Test]
+        public void StarRating_UsesBothBoardScoreAndRemainingMoves()
+        {
+            var level = new LevelData { stars = new LevelStars { twoScore = 1200, threeScore = 1600 } };
+
+            Assert.AreEqual(2, LevelStars.Rate(level, 1250, 3, false));
+            Assert.AreEqual(3, LevelStars.Rate(level, 1250, 4, false));
+            Assert.AreEqual(3, LevelStars.Rate(level, 1350, 3, false));
+            Assert.AreEqual(1, LevelStars.Rate(level, 1350, 3, true));
+        }
+
+        [Test]
+        public void StarRating_ConvertsLegacyMoveThresholdsToPointThresholds()
+        {
+            var level = new LevelData { moves = 20, stars = new LevelStars { two = 2, three = 4 } };
+
+            Assert.AreEqual((1280, 1360), LevelStars.ScoreThresholds(level));
+        }
+
         [Test]
         public void Rate_MapsWinRateToDifficulty()
         {

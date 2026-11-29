@@ -16,52 +16,52 @@ MonoBehaviour:
     version: 1
     width: 9
     height: 9
-    moves: 17
+    moves: 26
     colors:
     - Red
     - Yellow
     - Blue
     - Green
+    - Purple
     stars:
-      two: 2
-      three: 5
+      two: 0
+      three: 0
+      twoScore: 7064
+      threeScore: 8000
     cells:
-    - .........
-    - .........
-    - .........
-    - .........
-    - B.......B
-    - BBBBBBBBB
-    - .........
-    - .........
-    - .........
+    - '.........'
+    - '.B.....B.'
+    - '.B.....B.'
+    - '.BB...BB.'
+    - '...BBB...'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
     overlays:
-    - .........
-    - L........
-    - .........
-    - ..L.....L
-    - .........
-    - .........
-    - ......L..
-    - ...L.....
-    - ..L...L..
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
     floors:
-    - .........
-    - .........
-    - .........
-    - .........
-    - .........
-    - .........
-    - .........
-    - .........
-    - .........
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - '.........'
+    - 'ggggggggg'
+    - 'ggggggggg'
+    - 'ggggggggg'
+    - 'ggggggggg'
     goals:
     - type: ClearBox
-      color: 
+      color: ''
       count: 11
-    - type: ClearLock
-      color: 
-      count: 7
-    - type: CollectColor
-      color: Red
-      count: 26
+    - type: ClearGrass
+      color: ''
+      count: 36

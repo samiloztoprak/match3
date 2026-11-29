@@ -21,6 +21,8 @@ MonoBehaviour:
     Sprite: {fileID: 7662136631622436144, guid: dff7d1e489685004392070b062677cd8, type: 3}
   - Color: 4
     Sprite: {fileID: 1611465420, guid: dff7d1e489685004392070b062677cd8, type: 3}
+  - Color: 5
+    Sprite: {fileID: 1407260992, guid: dff7d1e489685004392070b062677cd8, type: 3}
   _boxVisualConfig: {fileID: 11400000, guid: 13423f7a170112b49bfeabb78802aa29, type: 2}
   _lockVisualConfig: {fileID: 11400000, guid: 2dbbfc0d25c360042b01bf2d50f93adb, type: 2}
   _specialVisualConfig: {fileID: 11400000, guid: ef519b749221e1e40b03aa4ce81a9f9b, type: 2}

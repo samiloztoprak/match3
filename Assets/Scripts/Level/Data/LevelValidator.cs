@@ -29,11 +29,12 @@ public static class LevelValidator
         }
 
         LevelStars stars = level.stars;
-        if (stars != null && (stars.two > 0 || stars.three > 0)
-                          && !(stars.two > 0 && stars.two <= stars.three && stars.three < level.moves))
+        if (stars != null && (stars.twoScore != 0 || stars.threeScore != 0)
+            && !(stars.twoScore > 0 && stars.threeScore >= stars.twoScore))
         {
-            errors.Add("Stars must be 0 < two ≤ three < moves, or both 0 to use the default.");
+            errors.Add("Star scores must be positive, with the three-star score at least as high as the two-star score. Set both to 0 for automatic thresholds.");
         }
+
         
         List<PieceColor> colors = ParseColors(level.colors, errors);
         CheckRows(level, LevelLayer.Cell, errors, required: true);

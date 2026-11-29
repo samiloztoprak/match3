@@ -14,54 +14,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: LevelAssembly::LevelAsset
   Data:
     version: 1
-    width: 10
-    height: 10
-    moves: 14
+    width: 8
+    height: 9
+    moves: 24
     colors:
     - Red
     - Yellow
     - Blue
     - Green
     stars:
-      two: 3
-      three: 5
+      two: 0
+      three: 0
+      twoScore: 6728
+      threeScore: 8276
     cells:
-    - ....BB....
-    - ..........
-    - ..B....B..
-    - ..#....#..
-    - B........B
-    - B..BBBB..B
-    - ...BBBB...
-    - '##..XX..##'
-    - ...B..B...
-    - ..B....B..
+    - '........'
+    - '........'
+    - '22222222'
+    - '........'
+    - '.222222.'
+    - '........'
+    - '..BBBB..'
+    - '........'
+    - '........'
     overlays:
-    - LLLL..LLLL
-    - LLLLLLLLLL
-    - LL.LLLL.LL
-    - LL.LLLL.LL
-    - .LLLLLLLL.
-    - .LL....LL.
-    - LLL....LLL
-    - ..LL..LL..
-    - LLL.LL.LLL
-    - LL.LLLL.LL
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
     floors:
-    - ..........
-    - ..........
-    - ..........
-    - ..........
-    - ..........
-    - ..........
-    - ..........
-    - ..........
-    - ..........
-    - ..........
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
+    - '........'
     goals:
     - type: ClearBox
-      color: 
-      count: 20
-    - type: ClearLock
-      color: 
-      count: 72
+      color: ''
+      count: 18
