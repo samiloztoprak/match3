@@ -1,4 +1,4 @@
-# Royal Circus — Architecture Guide
+# Circus Royale — Architecture Guide
 
 > This guide explains how the project is built: where each file is, and what happens inside the code when the player makes a move. For a short summary, see the [README](../README.md). A Turkish version is in [ARCHITECTURE.tr.md](ARCHITECTURE.tr.md).
 
