@@ -71,8 +71,23 @@ Use a platform-matched Addressables build to test packaged content. For Android,
 
 ## Performance and release status
 
-The repository contains earlier Android Memory Profiler captures for the [menu](docs/images/memory_menu.png), [gameplay](docs/images/memory_game.png) and [return to menu](docs/images/memory_menu_return.png). These are historical measurements from before the current campaign, remote cards and atlas layout.
+A November 2026 profiling pass on a Xiaomi Redmi Note 10 Pro (Development Build, Unity Profiler) brought gameplay to a steady 60 FPS. The full write-up with profiler screenshots is in the [performance notes](docs/PERFORMANCE.md).
 
-Before the Android release build, run a fresh Development Build on a physical device and record **frame time, GC allocations, memory, draw calls and bundle sizes**. Include first and cached launches, multiple Menu → Game → Menu cycles, special effects, collection scrolling and pack reveals. Save the device, build and test settings alongside the results.
+| Metric | Before | After |
+| --- | --- | --- |
+| Frame time, median | 33.3 ms (30 FPS) | **16.7 ms (60 FPS)** |
+| Frames over the 16.7 ms target | GPU: 84% | **0%** |
+| GC.Collect, median / max | 4.7 / 7.6 ms | **1.5 / 3.1 ms** |
+| Move-availability check per turn | 5.4 ms, 7,904 allocations | Local check without collections |
+| Remote collection bundle | 16.4 MB | **2.3 MB** (ASTC) |
+
+<table>
+  <tr>
+    <td><img src="docs/images/profiler_session_before.png" width="400" alt="Profiler session before"><br>Before: locked to 30 FPS, GPU-bound</td>
+    <td><img src="docs/images/profiler_session_after.png" width="400" alt="Profiler session after"><br>After: 60 FPS, no frames over target</td>
+  </tr>
+</table>
+
+Main changes: a local swap check in `MoveLogic.IsValidSwap`, `Application.targetFrameRate = 60`, URP Render Scale 0.85, ASTC card textures and a shorter loading screen. Earlier Memory Profiler captures for the [menu](docs/images/memory_menu.png), [gameplay](docs/images/memory_game.png) and [return to menu](docs/images/memory_menu_return.png) predate the current campaign and remote cards.
 
 Remaining release work includes checking pooled effect resets, adding the second collection set and updating the first set's title, reviewing mobile button sizes, and adding an interstitial after every fifth completed level on return to the menu. The interstitial and Google Play release are planned.

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CollectionCatalog
   _sets:
   - Id: first-scene
-    Title: "B\xFCy\xFCk Sirk G\xF6sterisi"
+    Title: The Big Show
     Cards:
     - Id: entering
       Title: "Sahne I\u015F\u0131klar\u0131"
@@ -33,7 +33,7 @@ MonoBehaviour:
       Tier: 1
       Art: {fileID: 21300000, guid: d06aeaaed49dc54439fae1ecce6c5aea, type: 3}
     - Id: big-final
-      Title: "Sirk Topuyla Kaos"
+      Title: Sirk Topuyla Kaos
       Tier: 2
       Art: {fileID: 21300000, guid: b7d72a7b12a7d324a837f7dfe836b5bb, type: 3}
     - Id: roaring-lion

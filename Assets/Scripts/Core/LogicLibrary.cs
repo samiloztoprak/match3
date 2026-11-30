@@ -794,15 +794,71 @@ namespace LogicLibrary
                 return true;
             }
 
+            // The board is stable before a swap, so any new match has to include one of the two swapped cells.
+            // Every shape template contains a line of three or a 2x2 square, so checking around those two cells is enough.
             command.Execute();
             try
             {
-                return MatchLogic.FindMatches(board).Count > 0;
+                return HasMatchAt(board, x1, y1) || HasMatchAt(board, x2, y2);
             }
             finally
             {
                 command.Undo();
             }
+        }
+
+        private static bool HasMatchAt(Board board, int x, int y)
+        {
+            Piece piece = board.GetCell(x, y);
+            if (!BoardLogic.CanMatchAt(board, piece, x, y))
+            {
+                return false;
+            }
+
+            PieceColor color = piece.Color;
+            if (1 + CountSameColor(board, x, y, 1, 0, color) + CountSameColor(board, x, y, -1, 0, color) >= 3)
+            {
+                return true;
+            }
+            if (1 + CountSameColor(board, x, y, 0, 1, color) + CountSameColor(board, x, y, 0, -1, color) >= 3)
+            {
+                return true;
+            }
+
+            for (int left = x - 1; left <= x; left++)
+            {
+                for (int top = y - 1; top <= y; top++)
+                {
+                    if (IsSameColor(board, left, top, color) && IsSameColor(board, left + 1, top, color)
+                        && IsSameColor(board, left, top + 1, color) && IsSameColor(board, left + 1, top + 1, color))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static int CountSameColor(Board board, int x, int y, int stepX, int stepY, PieceColor color)
+        {
+            int count = 0;
+            for (int cx = x + stepX, cy = y + stepY; IsSameColor(board, cx, cy, color); cx += stepX, cy += stepY)
+            {
+                count++;
+            }
+            return count;
+        }
+
+        private static bool IsSameColor(Board board, int x, int y, PieceColor color)
+        {
+            if (!BoardLogic.IsValidIndex(x, y, board))
+            {
+                return false;
+            }
+
+            Piece piece = board.GetCell(x, y);
+            return BoardLogic.CanMatchAt(board, piece, x, y) && piece.Color == color;
         }
     }
     

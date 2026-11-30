@@ -10,9 +10,9 @@ using UnityEngine.UI;
 
 public class LoadingScreen : MonoBehaviour
 {
-    private const float FadeDuration = 0.25f;
-    private const float MinShowTime = 0.6f;
-    private const float BarFillSpeed = 2.5f;
+    private const float FadeDuration = 0.15f;
+    private const float MinShowTime = 0.3f;
+    private const float BarFillSpeed = 5f;
 
     private static LoadingScreen _prefab;
     private static LoadingScreen _instance;
@@ -85,11 +85,18 @@ public class LoadingScreen : MonoBehaviour
         yield return _group.DOFade(1f, FadeDuration).SetUpdate(true).WaitForCompletion();
 
         float startTime = Time.unscaledTime;
+        Boot.LogTiming($"{sceneName} load started");
         AsyncOperationHandle<SceneInstance> handle =
             Addressables.LoadSceneAsync(sceneName, LoadSceneMode.Single, activateOnLoad: false);
 
+        bool loadLogged = false;
         while (!handle.IsDone || _displayed < 1f || Time.unscaledTime - startTime < MinShowTime)
         {
+            if (handle.IsDone && !loadLogged)
+            {
+                Boot.LogTiming($"{sceneName} loaded");
+                loadLogged = true;
+            }
             float target = handle.PercentComplete;
             _displayed = Mathf.MoveTowards(_displayed, target, BarFillSpeed * Time.unscaledDeltaTime);
             SetBar(_displayed);
@@ -104,8 +111,10 @@ public class LoadingScreen : MonoBehaviour
             yield break;
         }
 
+        Boot.LogTiming($"{sceneName} loading bar finished");
         yield return handle.Result.ActivateAsync();
         yield return null;
+        Boot.LogTiming($"{sceneName} activated");
 
         yield return _group.DOFade(0f, FadeDuration).SetUpdate(true).WaitForCompletion();
         HideImmediate();
