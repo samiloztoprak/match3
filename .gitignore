@@ -131,3 +131,38 @@ InitTestScene*.unity*
 /[Aa]ssets/_Recovery.meta
 Assets/_Recovery/
 Assets/_Recovery.meta
+
+# AdMob IDs stay local (see Assets/Scripts/Presentation/Ads/AdKeys.Local.cs.example)
+/[Aa]ssets/Scripts/Presentation/Ads/AdKeys.Local.cs
+/[Aa]ssets/Scripts/Presentation/Ads/AdKeys.Local.cs.meta
+/[Aa]ssets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset
+/[Aa]ssets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset.meta
+
+# Android signing and machine-local Gradle configuration
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.jks.meta
+*.keystore.meta
+*.p12.meta
+*.pfx.meta
+local.properties
+keystore.properties
+signing.properties
+
+# Local deployment credentials and environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.pem.meta
+*.key.meta
+*service-account*.json
+*service-account*.json.meta
+*serviceAccountKey*.json
+*serviceAccountKey*.json.meta
+.firebase/
+firebase-debug.log*
