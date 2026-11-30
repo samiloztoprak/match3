@@ -1,4 +1,4 @@
-# Royal Circus — Mimari Rehberi
+# Circus Royale — Mimari Rehberi
 
 > Projenin mimarisini, dosyaların yerini ve bir hamlenin sistem içindeki yolculuğunu anlatan Türkçe rehber. Kısa özet için [README](../README.md). İngilizce sürümü: [ARCHITECTURE.md](ARCHITECTURE.md).
 
