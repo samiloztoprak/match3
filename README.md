@@ -4,20 +4,19 @@ A circus-themed, swap-based match-3 game for Android, built in Unity 6 (C#).
 
 <table>
   <tr>
-    <td><img src="ProjectExternal/readme/gameplay_1.gif" width="400" alt="Gameplay 1"></td>
-    <td><img src="ProjectExternal/readme/gameplay_2.gif" width="400" alt="Gameplay 2"></td>
+    <td><img src="ProjectExternal/readme/rocket.gif" width="400" alt="Rocket special piece"></td>
+    <td><img src="ProjectExternal/readme/bomb.gif" width="400" alt="TNT special piece"></td>
   </tr>
   <tr>
-    <td><img src="ProjectExternal/readme/gameplay_3.gif" width="400" alt="Gameplay 3"></td>
-    <td><img src="ProjectExternal/readme/gameplay_4.gif" width="400" alt="Gameplay 4"></td>
+    <td><img src="ProjectExternal/readme/propeller.gif" width="400" alt="Propeller special piece"></td>
+    <td><img src="ProjectExternal/readme/cage.gif" width="400" alt="Cage obstacle"></td>
   </tr>
   <tr>
-    <td><img src="ProjectExternal/readme/gameplay_5.gif" width="400" alt="Gameplay 5"></td>
-    <td><img src="ProjectExternal/readme/gameplay_6.gif" width="400" alt="Gameplay 6"></td>
+    <td><img src="ProjectExternal/readme/ball.gif" width="400" alt="Collectible toy"></td>
+    <td><img src="ProjectExternal/readme/wheel.gif" width="400" alt="Reward wheel"></td>
   </tr>
   <tr>
-     <td><img src="ProjectExternal/readme/gameplay_7.gif" width="400" alt="Gameplay 7"></td>
-    <td><img src="ProjectExternal/readme/gameplay_8.gif" width="400" alt="Gameplay 8"></td>
+     <td colspan="2" align="center"><img src="ProjectExternal/readme/collection.gif" width="400" alt="Card collection"></td>
   </tr>
 </table>
 
