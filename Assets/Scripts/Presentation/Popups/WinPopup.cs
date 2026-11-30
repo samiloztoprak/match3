@@ -43,7 +43,7 @@ public class WinPopup : PopupView
         AudioManager.Play(SoundId.Win);
         Haptics.Vibrate();
         
-        _levelText.SetText("LEVEL {0:0}\n<size=50%>{1:0} + {2:0} BONUS = {3:0} PTS</size>", levelNumber, boardScore, moveBonus, boardScore + moveBonus);
+        _levelText.SetText("LEVEL {0:0}", levelNumber);
         _completedLevelNumber = levelNumber;
         _starCount = stars;
         foreach (Image star in _stars)
