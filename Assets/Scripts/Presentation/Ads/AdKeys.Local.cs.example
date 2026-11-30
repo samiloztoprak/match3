@@ -1,0 +1,13 @@
+// Copy this file to AdKeys.Local.cs (git-ignored) and paste the real AdMob ad unit ID.
+public static partial class AdKeys
+{
+    static partial void GetLocalAndroidInterstitialId(ref string id)
+    {
+        id = "ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX";
+    }
+
+    static partial void GetLocalTestDeviceHashedId(ref string id)
+    {
+        id = "";
+    }
+}

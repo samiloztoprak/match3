@@ -46,6 +46,7 @@ public class WinPopup : PopupView
         _levelText.SetText("LEVEL {0:0}", levelNumber);
         _completedLevelNumber = levelNumber;
         _starCount = stars;
+        _continueButton.interactable = true;
         foreach (Image star in _stars)
         {
             star.transform.DOKill();
@@ -65,7 +66,21 @@ public class WinPopup : PopupView
 
     private void OnContinue()
     {
+        _continueButton.interactable = false;
         LevelProgress.CurrentIndex = Mathf.Max(LevelProgress.CurrentIndex, _completedLevelNumber);
-        SceneLoader.LoadMenu();
+
+        InterstitialPolicy.RegisterWin();
+        Debug.Log($"[Ads] Wins since last interstitial: {InterstitialPolicy.WinCount}/{InterstitialPolicy.WinsPerInterstitial}, service: {Ads.Service.GetType().Name}");
+        if (!InterstitialPolicy.IsDue)
+        {
+            SceneLoader.LoadMenu();
+            return;
+        }
+
+        Ads.Service.ShowInterstitial(shown =>
+        {
+            if (shown) InterstitialPolicy.MarkShown();
+            SceneLoader.LoadMenu();
+        });
     }
 }

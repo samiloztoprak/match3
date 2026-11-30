@@ -14,6 +14,7 @@ public class SettingsDropdownView : MonoBehaviour
 
     private readonly List<RectTransform> _items = new List<RectTransform>();
     private readonly List<Vector3> _openPositions = new List<Vector3>();
+    private bool _privacyItemAdded;
 
     public bool IsOpen { get; private set; }
 
@@ -60,6 +61,7 @@ public class SettingsDropdownView : MonoBehaviour
         if (IsOpen) return;
         IsOpen = true;
         KillTweens();
+        AddPrivacyItemIfRequired();
 
         _blocker.gameObject.SetActive(true);
         _gearIcon.DORotate(new Vector3(0f, 0f, -90f), _duration).SetEase(Ease.OutBack);
@@ -97,6 +99,18 @@ public class SettingsDropdownView : MonoBehaviour
             item.DOScale(0.4f, _duration * 0.8f).SetDelay(delay).SetEase(Ease.InBack)
                 .OnComplete(() => item.gameObject.SetActive(false));
         }
+    }
+
+    // Consent can finish after this view wakes up, so the item is added the first time the dropdown opens.
+    private void AddPrivacyItemIfRequired()
+    {
+        if (_privacyItemAdded || _items.Count < 2 || !Ads.Service.PrivacyOptionsRequired) return;
+        _privacyItemAdded = true;
+
+        int last = _items.Count - 1;
+        Vector3 step = _openPositions[last] - _openPositions[last - 1];
+        _items.Add(PrivacyOptionsItem.Create(_items[0], _itemsRoot));
+        _openPositions.Add(_openPositions[last] + step);
     }
 
     private void CloseImmediately()

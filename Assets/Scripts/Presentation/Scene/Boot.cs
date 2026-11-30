@@ -11,23 +11,15 @@ public class Boot : MonoBehaviour
     public const string PlayLevelKey = "Match3.PlayLevelDirect";
 #endif
     
-    // Geçici açılış ölçümü: her adımın uygulama başlangıcından itibaren süresini loglar.
-    public static void LogTiming(string step)
-    {
-        Debug.Log($"[BootTiming] {step}: {Time.realtimeSinceStartup:F2}s");
-    }
-
     private IEnumerator Start()
     {
         Application.targetFrameRate = 60;
+        Ads.Install(new AdMobService());
         
-        LogTiming("Boot.Start");
         yield return Addressables.InitializeAsync();
-        LogTiming("Addressables initialized");
 
         AsyncOperationHandle<GameObject> handle = Addressables.LoadAssetAsync<GameObject>(LoadingScreenKey);
         yield return handle;
-        LogTiming("LoadingScreen loaded");
 
         if (handle.Status != AsyncOperationStatus.Succeeded)
         {
@@ -45,12 +37,10 @@ public class Boot : MonoBehaviour
         }
 #endif
         yield return CollectionCatalogSource.Load();
-        LogTiming("Collection catalog loaded");
 
         RemoteLevelSync sync = gameObject.AddComponent<RemoteLevelSync>();
         DontDestroyOnLoad(gameObject);
         StartCoroutine(sync.SyncLevels(() => Destroy(gameObject)));
-        LogTiming("Menu load requested");
         SceneLoader.LoadMenu();
     }
 }

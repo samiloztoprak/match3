@@ -1578,7 +1578,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &618160344
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2572,7 +2572,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1004288341
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2615,6 +2615,7 @@ MonoBehaviour:
   _tabBar: {fileID: 1286382646}
   _spinButton: {fileID: 1510236380}
   _spinsText: {fileID: 2067186453}
+  _packReveal: {fileID: 2109875403}
 --- !u!1 &1010021326
 GameObject:
   m_ObjectHideFlags: 0
@@ -5143,6 +5144,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 101, guid: d55ea741945d49a38e37926ecada6a19, type: 3}
   m_PrefabInstance: {fileID: 2109875401}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2109875403 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 105, guid: d55ea741945d49a38e37926ecada6a19, type: 3}
+  m_PrefabInstance: {fileID: 2109875401}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa59ea5203a94efb861004fe514d179d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CardPackReveal
 --- !u!1 &2115304321
 GameObject:
   m_ObjectHideFlags: 0
