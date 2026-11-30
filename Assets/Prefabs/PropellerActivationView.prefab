@@ -50,6 +50,7 @@ MonoBehaviour:
   _animator: {fileID: 8876395472655376444}
   _animSprite: {fileID: 7312641516105064899}
   _stateName: propeller_activation
+  _particles: []
 --- !u!95 &8876395472655376444
 Animator:
   serializedVersion: 7

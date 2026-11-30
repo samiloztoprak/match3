@@ -27,6 +27,8 @@ public class LightBeamView : MonoBehaviour
         _active = true;
         _line.positionCount = _segments;
         
+        UpdatePositions();
+        
         _fadeTween?.Kill();
         SetAlpha(0f);
         _fadeTween = DOTween.To(SetAlpha, 0f, 1f, _fadeInDuration);
@@ -36,6 +38,8 @@ public class LightBeamView : MonoBehaviour
     {
         _active = false;
         _fadeTween?.Kill();
+        SetAlpha(0f);
+        _line.positionCount = 0;
     }
     
     private void SetAlpha(float a)
@@ -52,7 +56,11 @@ public class LightBeamView : MonoBehaviour
     void Update()
     {
         if (!_active) return;
+        UpdatePositions();
+    }
 
+    private void UpdatePositions()
+    {
         Vector3 dir = _to - _from;
         Vector3 perpendicular = new Vector3(-dir.y, dir.x, 0f).normalized;
 

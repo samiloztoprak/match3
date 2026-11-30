@@ -24,12 +24,16 @@ public class ExplosionActivationView : MonoBehaviour
     
     public void Play(float expandDuration, float diameter, System.Action onComplete, System.Action replacementBurst = null)
     {
+        _ring.transform.DOKill();
+        _ring.DOKill();
         _ring.gameObject.SetActive(false);
         _burst.gameObject.SetActive(false);
         _animator.enabled = true;
         _animSprite.enabled = true;
         
+        _animator.Rebind();
         _animator.Play(_stateName, 0, 0f);
+        _animator.Update(0f);
         _animSprite.sortingOrder = SortingOrders.Explosion;
         _expandDuration = expandDuration;
         _diameter = diameter;

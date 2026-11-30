@@ -13,6 +13,7 @@ public class EffectSpawner : MonoBehaviour
         ObjectPool<T> pool = GetPool(prefab);
         T instance = pool.Get();
         instance.transform.SetPositionAndRotation(position, Quaternion.identity);
+        instance.gameObject.SetActive(true);
         _poolByInstance[instance] = pool;
         return instance;
     }
@@ -34,7 +35,7 @@ public class EffectSpawner : MonoBehaviour
 
         var pool = new ObjectPool<T>(
             createFunc: () => Instantiate(prefab, transform),
-            actionOnGet: e => e.gameObject.SetActive(true),
+            actionOnGet: null,
             actionOnRelease: e =>
             {
                 e.transform.DOKill();
