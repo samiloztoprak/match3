@@ -334,9 +334,8 @@ public class BoardController : MonoBehaviour
             LevelEnded?.Invoke(true);
 
             int stars = LevelStars.Rate(_level, _boardScore, _movesRemaining, _extraMovesUsed);
-            int moveBonus = LevelStars.MoveBonus(_movesRemaining);
             LevelProgress.SaveStars(_levelIndex, stars, _assets.Wheel.StarsPerSpin);
-            _popups.Show<WinPopup>().Setup(_levelIndex + 1, stars, _boardScore, moveBonus);
+            _popups.Show<WinPopup>().Setup(_levelIndex + 1, stars);
         }
         else if (_movesRemaining <= 0)
         {

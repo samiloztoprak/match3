@@ -38,7 +38,7 @@ public class WinPopup : PopupView
         _continueButton.onClick.RemoveListener(OnContinue);
     }
 
-    public void Setup(int levelNumber, int stars, int boardScore, int moveBonus)
+    public void Setup(int levelNumber, int stars)
     {
         AudioManager.Play(SoundId.Win);
         Haptics.Vibrate();
