@@ -1,4 +1,4 @@
-# Circus Match
+# Royal Circus
 
 A circus-themed, swap-based match-3 game for Android, built in Unity 6 (C#).
 
