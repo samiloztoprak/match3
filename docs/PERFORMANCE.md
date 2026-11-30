@@ -39,8 +39,6 @@ The URP Rendering Debugger overdraw view (**Window → Analysis → Rendering De
 
 ![Overdraw view of the game scene](images/overdraw_game.png)
 
-> The overdraw view applies only to world-space sprites. UI canvas elements (top goal panel, bottom booster bar, mascot) are drawn in their real colours and do not show overdraw.
-
 ## 4. Startup and remote content
 
 **Measurement.** Temporary `[BootTiming]` logs in `Boot.cs` and `LoadingScreen.cs` print the time since app start for each boot step (`adb logcat -s Unity`). The menu became active at **2.67 s** after the engine started, not counting the Unity splash screen. Real scene loading took about 0.3 s. The rest was the blocking collection catalog load (0.63 s), fades and the minimum loading-bar time.
