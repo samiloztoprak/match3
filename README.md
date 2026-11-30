@@ -41,6 +41,13 @@ Open **Match3 → Level Editor** to paint the cell, overlay and floor layers, se
 
 The editor uses the same level rules and turn resolver as the game. A seeded bot samples candidate moves on board copies, runs playtests and reports win rate, move and star thresholds, and the goals most often left unfinished. Bot results guide tuning and are separate from human playtests.
 
+<table>
+  <tr>
+    <td><img src="docs/images/level_editor.png" width="400" alt="Level Editor"><br>Level Editor: board layers, goals and bot-test results</td>
+    <td><img src="docs/images/level_generator.png" width="400" alt="Level Generator"><br>Level Generator: seeded, mirrored layouts with piece counts and difficulty</td>
+  </tr>
+</table>
+
 ## Architecture
 
 ```mermaid
