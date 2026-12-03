@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Level files are served by hash (sha256 of LF bytes): never convert line endings
+firebase-hosting/public/levels/** -text
