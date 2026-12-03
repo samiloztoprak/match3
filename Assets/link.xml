@@ -1,0 +1,16 @@
+<!--
+  Animator controller'ları ve klipler yalnız Addressables paketlerinde (Scenes grubu) duruyor.
+  Release build'de Strip Engine Code açıkken AnimationClip native sınıfı atıldı ve AAB'de animasyonlar oynamadı
+  (development APK'da sorun görünmedi). Asıl düzeltme: Build Profile > Player Settings > Strip Engine Code = kapalı.
+  Bu dosya yönetilen tarafta animasyon tiplerini ayrıca korur.
+-->
+<linker>
+  <assembly fullname="UnityEngine.AnimationModule">
+    <type fullname="UnityEngine.Animator" preserve="all" />
+    <type fullname="UnityEngine.AnimationClip" preserve="all" />
+    <type fullname="UnityEngine.Motion" preserve="all" />
+    <type fullname="UnityEngine.RuntimeAnimatorController" preserve="all" />
+    <type fullname="UnityEngine.AnimatorOverrideController" preserve="all" />
+    <type fullname="UnityEngine.StateMachineBehaviour" preserve="all" />
+  </assembly>
+</linker>

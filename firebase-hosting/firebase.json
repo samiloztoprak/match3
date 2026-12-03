@@ -7,6 +7,12 @@
         "headers": [
           { "key": "Cache-Control", "value": "public, max-age=300" }
         ]
+      },
+      {
+        "source": "/addressables/**/catalog_*.@(hash|bin|json)",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        ]
       }
     ],
     "ignore": [
@@ -14,6 +20,5 @@
       "**/.*",
       "**/node_modules/**"
     ]
-    
   }
 }
