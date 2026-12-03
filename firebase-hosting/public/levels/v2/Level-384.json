@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "width": 9,
+  "height": 10,
+  "moves": 21,
+  "colors": [
+    "Red",
+    "Yellow",
+    "Blue",
+    "Green"
+  ],
+  "stars": {
+    "two": 0,
+    "three": 0,
+    "twoScore": 1380,
+    "threeScore": 1620
+  },
+  "cells": [
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    ".........",
+    "........."
+  ],
+  "overlays": [
+    "..L...L..",
+    ".L.....L.",
+    "..L...L..",
+    "...L.L...",
+    "..L...L..",
+    ".C....C..",
+    "....L....",
+    ".L.....L.",
+    "L.......L",
+    ".L.L.L.L."
+  ],
+  "floors": [
+    "ggg...ggg",
+    "ggg...ggg",
+    "ggg...ggg",
+    "ggg...ggg",
+    "ggg...ggg",
+    "ggg...ggg",
+    "gg.....gg",
+    "gg.....gg",
+    "gg.....gg",
+    "gg.....gg"
+  ],
+  "goals": [
+    {
+      "type": "CollectColor",
+      "color": "Green",
+      "count": 70
+    },
+    {
+      "type": "ClearGrass",
+      "color": null,
+      "count": 52
+    },
+    {
+      "type": "ClearLock",
+      "color": null,
+      "count": 19
+    }
+  ]
+}
