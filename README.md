@@ -30,12 +30,12 @@ A circus-themed, swap-based match-3 game for Android, built in Unity 6 (C#).
 
 ## Campaign and level tools
 
-The campaign has 400 levels. Levels after the first 50 are downloaded, so new ones go live without an app update.
+The campaign has 600 levels. Levels after the first 50 are downloaded, so new ones go live without an app update.
 
 | Content | Delivery |
 | --- | --- |
 | Levels 1–50 | Bundled Unity assets referenced by [LevelCatalog](Assets/Data/VisualConfig/LevelCatalog.asset) |
-| Levels 51–400 | Revisioned JSON served by Firebase Hosting and cached on the device |
+| Levels 51–600 | Revisioned JSON served by Firebase Hosting and cached on the device |
 | Cards | One eight-card set, shipped as a local fallback and also available through the remote Addressables catalog |
 
 Open **Match3 → Level Editor** to paint the cell, overlay and floor layers, set goals, moves and star thresholds, validate, play or export a level as JSON. Open **Match3 → Level Generator** to create seeded layouts with optional mirroring and bot-assisted difficulty tuning.
